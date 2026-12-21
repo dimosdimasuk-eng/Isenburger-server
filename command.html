@@ -3,27 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Обязанности командования — 2-й Изенбургский полк</title>
-<link rel="stylesheet" href="style.css">
+<title>Обязанности командования - 2-й Изенбургский полк</title>
+<style>
+  :root { --lion-w: min(60vw, 320px); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; background: #ffffe0; color: #000; }
+  .top { background: #ff9900; border-bottom: 4px solid #000; text-align: center; padding: 10px; }
+  .top h1 { margin: 4px 0; font-size: 24px; color: #fff; text-shadow: 2px 2px #000; }
+  .top h2 { margin: 0; color: #000; font-size: 17px; }
+  .content { padding: 12px; max-width: 900px; width: 100%; margin: 0 auto; }
+  .lion-wrap { text-align: center; }
+  .lion-top, .lion-bottom { display: block; margin: 0 auto; width: var(--lion-w); max-width: 100%; height: auto; }
+  .lion-legs { pointer-events: none; margin-top: 6px; }
+  .menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+  .menu a { font-size: 14px; padding: 8px 12px; border: 2px solid #000; background: #66ccff; color: #000; text-decoration: none; display: inline-block; }
+  .menu a.on { background: #ffff00; }
+  .box { border: 3px dashed #000; background: #fff; padding: 12px 14px; margin-top: 14px; width: 100%; overflow-wrap: break-word; }
+  .box h2 { color: #d40000; margin-top: 0; font-size: 19px; }
+  .box li { margin-bottom: 10px; font-size: 15px; line-height: 1.35; }
+  .box ol { padding-left: 20px; margin: 8px 0; }
+  .foot { text-align: center; background: #0066cc; color: #fff; padding: 10px; margin-top: 20px; font-size: 14px; }
+  @media (max-width: 480px) {
+    :root { --lion-w: min(75vw, 240px); }
+    .top h1 { font-size: 19px; }
+    .top h2 { font-size: 14px; }
+    .menu a { font-size: 13px; padding: 7px 10px; }
+    .box { padding: 10px 12px; }
+    .box li { font-size: 14px; }
+    .box h2 { font-size: 17px; }
+    .box ol { padding-left: 18px; }
+  }
+</style>
 </head>
 <body>
-
 <div class="top">
   <h1>ВОИНСКИЙ УСТАВ</h1>
   <h2>2-й Изенбургский полк</h2>
 </div>
-
 <div class="content">
-  <div class="lion-wrap">
-    <img src="https://i.ibb.co/chWqnnMQ/234.webp" alt="Лев — туловище" class="lion-top">
-  </div>
-
+  <div class="lion-wrap"><img src="https://i.ibb.co/chWqnnMQ/234.webp" alt="Лев — туловище" class="lion-top"></div>
   <nav class="menu">
     <a href="index.html">Общие</a>
     <a href="discipline.html">Дисциплина</a>
     <a class="on" href="command.html">Командование</a>
   </nav>
-
   <div class="box">
     <h2>Обязанности командования</h2>
     <ol start="8">
@@ -33,13 +57,8 @@
     </ol>
     <p><i>Автор: Подполковник Одесского Пехотного Полка</i></p>
   </div>
-
-  <div class="lion-wrap lion-legs">
-    <img src="https://i.ibb.co/Xf87n7Ty/afafw234.webp" alt="Лев — ноги" class="lion-bottom">
-  </div>
+  <div class="lion-wrap lion-legs"><img src="https://i.ibb.co/Xf87n7Ty/afafw234.webp" alt="Лев — ноги" class="lion-bottom"></div>
 </div>
-
 <div class="foot">2-й Изенбургский полк · Воинский Устав</div>
-
 </body>
 </html>
