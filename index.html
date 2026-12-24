@@ -3,255 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Устав - 2-й Изенбургский полк</title>
+<title>Устав 2-го Изенбургского полка</title>
 <style>
-  :root {
-    --gold: #f5d20a;
-    --blue: #0057b7;
-    --dark: #1a1a1a;
-    --cream: #fffbe6;
-    --red: #c8102e;
-    --lion-w: min(60vw, 300px);
-  }
-
-  * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    overflow-x: hidden;
-  }
-
-  body {
-    font-family: "Georgia", "Times New Roman", serif;
-    background: var(--cream);
-    color: var(--dark);
-    line-height: 1.5;
-  }
-
-  .top {
-    background: linear-gradient(180deg, #ffb347 0%, #ff9900 100%);
-    border-bottom: 4px solid var(--dark);
-    text-align: center;
-    padding: 18px 12px 14px;
-  }
-
-  .top h1 {
-    margin: 0 0 4px;
-    font-size: clamp(20px, 4vw, 30px);
-    color: #fff;
-    text-shadow: 2px 2px 0 var(--dark);
-    letter-spacing: 1px;
-  }
-
-  .top h2 {
-    margin: 0;
-    font-size: clamp(14px, 2.5vw, 18px);
-    color: var(--dark);
-    font-weight: 600;
-  }
-
-  .content {
-    padding: 16px;
-    max-width: 900px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
+  :root { --lion-w: min(60vw, 320px); }
+- { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; background: #ffffe0; color: #000; }
+  .top { background: #ff9900; border-bottom: 4px solid #000; text-align: center; padding: 10px; }
+  .top h1 { margin: 4px 0; font-size: 24px; color: #fff; text-shadow: 2px 2px #000; }
+  .top h2 { margin: 0; color: #000; font-size: 17px; }
+  .content { padding: 12px; max-width: 900px; width: 100%; margin: 0 auto; }
   .lion-wrap { text-align: center; }
-
-  .lion-top, .lion-bottom {
-    display: block;
-    margin: 0 auto;
-    width: var(--lion-w);
-    max-width: 100%;
-    height: auto;
-  }
-
-  .lion-legs {
-    pointer-events: none;
-    margin-top: 8px;
-  }
-
-  .menu {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .menu a {
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 9px 14px;
-    border: 2px solid var(--dark);
-    background: #66ccff;
-    color: var(--dark);
-    text-decoration: none;
-    border-radius: 6px;
-    transition: background 0.15s, transform 0.1s;
-  }
-
-  .menu a:hover {
-    background: #8ad8ff;
-    transform: translateY(-1px);
-  }
-
-  .menu a.on {
-    background: var(--gold);
-  }
-
-  .stripe {
-    height: 12px;
-    border-radius: 6px;
-    margin: 14px 0;
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--gold) 0 14px,
-      var(--blue) 14px 28px
-    );
-    border: 1px solid rgba(0,0,0,0.15);
-  }
-
-  .box {
-    border: 3px dashed var(--dark);
-    background: #fff;
-    padding: 18px 20px;
-    margin-top: 16px;
-    width: 100%;
-    overflow-wrap: break-word;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  }
-
-  .box h2 {
-    color: var(--red);
-    margin: 0 0 14px;
-    font-size: clamp(17px, 3vw, 21px);
-    text-align: center;
-    letter-spacing: 0.5px;
-  }
-
-  .box h3 {
-    margin: 18px 0 8px;
-    font-size: clamp(15px, 2.5vw, 17px);
-    color: var(--blue);
-    border-bottom: 2px solid rgba(0,87,183,0.2);
-    padding-bottom: 4px;
-  }
-
-  .box p {
-    font-size: 15px;
-    line-height: 1.5;
-    margin: 0 0 10px;
-  }
-
-  .box ol, .box ul {
-    padding-left: 22px;
-    margin: 8px 0;
-  }
-
-  .box li {
-    margin-bottom: 8px;
-    font-size: 15px;
-    line-height: 1.5;
-  }
-
-  .box ul {
-    list-style: disc;
-    margin-top: 6px;
-  }
-
-  .box ul li::marker {
-    color: var(--blue);
-    font-weight: bold;
-  }
-
-  .box b {
-    color: var(--blue);
-  }
-
-  .warn {
-    background: #fff3cd;
-    border-left: 5px solid var(--red);
-    padding: 10px 14px;
-    margin: 16px 0;
-    font-size: 14px;
-    border-radius: 0 6px 6px 0;
-  }
-
-  .warn b {
-    color: var(--red);
-  }
-
-  .emblem {
-    text-align: center;
-    margin: 16px 0 4px;
-  }
-
-  .emblem img {
-    max-width: 100%;
-    height: auto;
-    border: 2px solid var(--dark);
-    border-radius: 6px;
-  }
-
-  .foot {
-    text-align: center;
-    background: var(--blue);
-    color: #fff;
-    padding: 14px 10px;
-    margin-top: 24px;
-    font-size: 14px;
-    font-family: Arial, sans-serif;
-    letter-spacing: 0.3px;
-  }
-
+  .lion-top, .lion-bottom { display: block; margin: 0 auto; width: var(--lion-w); max-width: 100%; height: auto; }
+  .lion-legs { pointer-events: none; margin-top: 6px; }
+  .menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+  .menu a { font-size: 14px; padding: 8px 12px; border: 2px solid #000; background: #66ccff; color: #000; text-decoration: none; display: inline-block; }
+  .menu a.on { background: #ffff00; }
+  .stripe { height: 12px; border-radius: 4px; margin: 10px 0; background: repeating-linear-gradient(-45deg, #f5d20a 0 14px, #0057b7 14px 28px); }
+  .box { border: 3px dashed #000; background: #fff; padding: 12px 14px; margin-top: 14px; width: 100%; overflow-wrap: break-word; }
+  .box h2 { color: #d40000; margin-top: 0; font-size: 19px; }
+  .box h3 { margin: 14px 0 6px; font-size: 16px; }
+  .box p { font-size: 15px; line-height: 1.4; margin: 0 0 10px; }
+  .box ol, .box ul { padding-left: 22px; margin: 8px 0; }
+  .box li { margin-bottom: 8px; font-size: 15px; line-height: 1.4; }
+  .box ul { list-style: disc; }
+  .box ul li::marker { font-weight: bold; }
+  .warn { background: #fff3cd; border-left: 5px solid #d40000; padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  .foot { text-align: center; background: #0066cc; color: #fff; padding: 10px; margin-top: 20px; font-size: 14px; }
   @media (max-width: 480px) {
-    :root { --lion-w: min(75vw, 220px); }
-
-    .top { padding: 14px 10px 12px; }
-
-    .menu a {
-      font-size: 13px;
-      padding: 8px 11px;
-    }
-
-    .box {
-      padding: 14px 14px;
-    }
-
-    .box p, .box li {
-      font-size: 14px;
-    }
-
-    .box h3 {
-      font-size: 15px;
-    }
-
-    .warn {
-      font-size: 13px;
-      padding: 8px 12px;
-    }
+    :root { --lion-w: min(75vw, 240px); }
+    .top h1 { font-size: 19px; }
+    .top h2 { font-size: 14px; }
+    .menu a { font-size: 13px; padding: 7px 10px; }
+    .box { padding: 10px 12px; }
+    .box p, .box li { font-size: 14px; }
+    .box h2 { font-size: 17px; }
+    .box h3 { font-size: 15px; }
   }
 </style>
 </head>
 <body>
-
-<header class="top">
+<div class="top">
   <h1>ВОИНСКИЙ УСТАВ</h1>
   <h2>2-й Изенбургский полк</h2>
-</header>
-
-<main class="content">
-
-  <div class="lion-wrap">
-    <img src="https://i.ibb.co/chWqnnMQ/234.webp" alt="Лев - туловище" class="lion-top">
-  </div>
-
+</div>
+<div class="content">
+  <div class="lion-wrap"><img src="https://i.ibb.co/chWqnnMQ/234.webp" alt="Лев — туловище" class="lion-top"></div>
   <nav class="menu">
     <a class="on" href="charter.html">Устав</a>
     <a href="index.html">Общие</a>
@@ -261,10 +58,8 @@
     <a href="table.html">Таблица</a>
     <a href="history-polk.html">История</a>
   </nav>
-
   <div class="stripe"></div>
-
-  <section class="box">
+  <div class="box">
     <h2>УСТАВ 2-ГО ИЗЕНБУРГСКОГО ПОЛКА</h2>
 
     <h3>1. Солдат обязан:</h3>
@@ -302,22 +97,13 @@
       Незнание правил не даёт вам права избежать ответственности.
     </div>
 
-    <div class="emblem">
-      <img src="https://media.discordapp.net/attachments/1579109613071106119/1579117706349650052/photo_2026-12-06_14-46-49.jpg?ex=6b2d14f7&is=6b2bc377&hm=f957e66a4dc1a0ccd55e3c96ed105fa17566ef7da9d4cad938b21a1f771630c2&format=webp" alt="Эмблема 2-го Изенбургского полка">
-    </div>
-  </section>
-
-  <div class="stripe"></div>
-
-  <div class="lion-wrap lion-legs">
-    <img src="https://i.ibb.co/Xf87n7Ty/afafw234.webp" alt="Лев - ноги" class="lion-bottom">
+    <p style="text-align:center;">
+      <img src="https://media.discordapp.net/attachments/1579109613071106119/1579117706349650052/photo_2026-12-06_14-46-49.jpg?ex=6b2d14f7&is=6b2bc377&hm=f957e66a4dc1a0ccd55e3c96ed105fa17566ef7da9d4cad938b21a1f771630c2&format=webp" alt="Эмблема 2-го Изенбургского полка" style="max-width:100%;height:auto;border:2px solid #000;">
+    </p>
   </div>
-
-</main>
-
-<footer class="foot">
-  2-й Изенбургский полк · Воинский Устав
-</footer>
-
+  <div class="stripe"></div>
+  <div class="lion-wrap lion-legs"><img src="https://i.ibb.co/Xf87n7Ty/afafw234.webp" alt="Лев — ноги" class="lion-bottom"></div>
+</div>
+<div class="foot">2-й Изенбургский полк · Воинский Устав</div>
 </body>
 </html>
