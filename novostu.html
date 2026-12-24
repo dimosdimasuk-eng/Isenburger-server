@@ -11,17 +11,26 @@
   .top { background: #ff9900; border-bottom: 4px solid #000; text-align: center; padding: 10px; }
   .top h1 { margin: 4px 0; font-size: 24px; color: #fff; text-shadow: 2px 2px #000; }
   .top h2 { margin: 0; font-size: 17px; }
-  .nav { background: #0066cc; padding: 8px; text-align: center; border-bottom: 3px solid #000; }
-  .nav a { color: #fff; text-decoration: none; margin: 0 10px; font-weight: bold; }
-  .nav a:hover { text-decoration: underline; }
+  .nav { background: #0066cc; padding: 8px; text-align: center; border-bottom: 3px solid #000; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+  .nav a, .nav button { color: #fff; text-decoration: none; font-weight: bold; background: none; border: none; font-size: 15px; cursor: pointer; padding: 2px 6px; }
+  .nav a:hover, .nav button:hover { text-decoration: underline; }
+  .plus-btn { background: #ffff00 !important; color: #000 !important; border: 2px solid #000 !important; border-radius: 4px; padding: 1px 9px !important; font-size: 17px !important; line-height: 1.1; }
   .content { max-width: 720px; margin: 0 auto; padding: 12px; }
   .box { border: 3px dashed #000; background: #fff; padding: 14px; margin-top: 14px; }
   .box h3 { margin: 0 0 8px; color: #d40000; }
-  .meta { font-size: 13px; color: #444; margin-bottom: 8px; }
+  .profile-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .avatar { width: 56px; height: 56px; object-fit: cover; border: 2px solid #000; background: #eee; flex-shrink: 0; }
+  .avatar-sm { width: 24px; height: 24px; object-fit: cover; border: 1px solid #000; vertical-align: middle; margin-right: 4px; }
+  .meta { font-size: 13px; color: #444; margin-bottom: 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .badge { display: inline-block; background: #d40000; color: #fff; padding: 2px 6px; font-size: 12px; font-weight: bold; border: 1px solid #000; }
   input, textarea, button { width: 100%; padding: 9px; margin-bottom: 8px; border: 2px solid #000; font-size: 14px; font-family: Arial, sans-serif; }
   button { background: #66ccff; cursor: pointer; font-weight: bold; }
   button:hover { background: #99ddff; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row button { margin-bottom: 0; }
+  .btn-logout { background: #ff6666; }
+  .btn-logout:hover { background: #ff8888; }
+  .btn-reset { background: #ffff00; }
   .comments { margin-top: 12px; padding-top: 10px; border-top: 2px dashed #000; }
   .comment { background: #ffffe0; border: 1px solid #000; padding: 6px 8px; margin-bottom: 6px; font-size: 14px; }
   .msg { font-size: 14px; color: #d40000; text-align: center; min-height: 18px; }
@@ -40,10 +49,30 @@
 <div class="nav">
   <a href="charter.html">Устав</a>
   <a href="novostu.html">Новости</a>
+  <button class="plus-btn hidden" id="plusBtn" title="Опубликовать новость" onclick="toggleNewsForm()">+</button>
+  <button class="hidden" id="profileBtn" onclick="toggleProfile()">Профиль</button>
   <a href="auth.html" id="authLink">Войти</a>
 </div>
 
 <div class="content">
+  <div class="box hidden" id="profileBox">
+    <h3>Профиль</h3>
+    <div class="profile-row" style="margin-bottom:10px;">
+      <img class="avatar" id="profileAvatar" src="https://camp-zatoka.com/img/noavatar.png" alt="Аватар">
+      <div>
+        <div><b id="profileName"></b> <span class="badge hidden" id="profileBadge">Полковник</span></div>
+        <div style="font-size:13px;color:#555;" id="profileEmail"></div>
+      </div>
+    </div>
+    <div class="msg" id="profileMsg"></div>
+    <input id="avatarInput" placeholder="Ссылка на аватарку (https://...)">
+    <div class="btn-row" style="margin-bottom:8px;">
+      <button onclick="saveAvatar()">Поменять аватарку</button>
+      <button class="btn-reset" onclick="resetAvatar()">Сбросить</button>
+    </div>
+    <button class="btn-logout" onclick="logout()">Выйти с аккаунта</button>
+  </div>
+
   <div class="box hidden" id="colonelBox">
     <h3>Опубликовать новость <span class="badge">Полковник</span></h3>
     <div class="msg" id="newsMsg"></div>
@@ -59,6 +88,7 @@
 
 <script>
   const API_URL = 'https://polished-pond-4fbb929108418lapqoisen.dimosdimasuk.workers.dev';
+  const DEFAULT_AVATAR = 'https://camp-zatoka.com/img/noavatar.png';
   const token = localStorage.getItem('token') || '';
   const isGuest = !token || localStorage.getItem('guest') === '1';
 
@@ -70,8 +100,76 @@
     }[c]));
   }
 
+  function safeImg(url) {
+    try {
+      const u = new URL(url || '');
+      if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+    } catch {}
+    return DEFAULT_AVATAR;
+  }
+
   function fmtDate(ms) {
     return new Date(ms).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function toggleProfile() {
+    document.getElementById('profileBox').classList.toggle('hidden');
+  }
+
+  function toggleNewsForm() {
+    document.getElementById('colonelBox').classList.toggle('hidden');
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('guest');
+    location.href = 'auth.html';
+  }
+
+  function renderProfile() {
+    if (!currentUser) return;
+    const av = safeImg(currentUser.avatar_url);
+    document.getElementById('profileAvatar').src = av;
+    document.getElementById('profileName').textContent = currentUser.username;
+    document.getElementById('profileEmail').textContent = currentUser.email || '';
+    document.getElementById('avatarInput').value = av;
+    document.getElementById('profileBadge').classList.toggle('hidden', currentUser.role !== 'colonel');
+  }
+
+  async function saveAvatar(customUrl) {
+    const msg = document.getElementById('profileMsg');
+    msg.className = 'msg';
+    msg.textContent = '';
+
+    const avatarUrl = typeof customUrl === 'string'
+      ? customUrl
+      : document.getElementById('avatarInput').value.trim();
+
+    const res = await fetch(`${API_URL}/api/profile/avatar`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ avatarUrl }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msg.textContent = data.error || 'Ошибка смены аватарки';
+      return;
+    }
+
+    currentUser.avatar_url = data.avatar_url;
+    renderProfile();
+    msg.className = 'msg ok';
+    msg.textContent = 'Аватарка обновлена!';
+    loadNews();
+  }
+
+  function resetAvatar() {
+    document.getElementById('avatarInput').value = DEFAULT_AVATAR;
+    saveAvatar(DEFAULT_AVATAR);
   }
 
   async function initUser() {
@@ -86,10 +184,12 @@
       });
       if (!res.ok) return;
       currentUser = await res.json();
-      authLink.textContent = currentUser.username;
+      authLink.classList.add('hidden');
+      document.getElementById('profileBtn').classList.remove('hidden');
       if (currentUser.role === 'colonel') {
-        document.getElementById('colonelBox').classList.remove('hidden');
+        document.getElementById('plusBtn').classList.remove('hidden');
       }
+      renderProfile();
     } catch {}
   }
 
@@ -109,6 +209,7 @@
         <div class="box">
           <h3>${esc(n.title)}</h3>
           <div class="meta">
+            <img class="avatar-sm" src="${esc(safeImg(n.author_avatar))}" alt="">
             <span class="badge">Полковник</span>
             <b>${esc(n.author_name)}</b> · ${fmtDate(n.created_at)}
           </div>
@@ -119,6 +220,7 @@
             <div style="margin-top:6px;">
               ${n.comments.map((c) => `
                 <div class="comment">
+                  <img class="avatar-sm" src="${esc(safeImg(c.author_avatar))}" alt="">
                   <b>${esc(c.author_name)}</b> <span style="font-size:12px;color:#666;">${fmtDate(c.created_at)}</span><br>
                   ${esc(c.text)}
                 </div>
@@ -164,6 +266,7 @@
 
     document.getElementById('newsTitle').value = '';
     document.getElementById('newsBody').value = '';
+    document.getElementById('colonelBox').classList.add('hidden');
     msg.className = 'msg ok';
     msg.textContent = 'Новость опубликована!';
     loadNews();
