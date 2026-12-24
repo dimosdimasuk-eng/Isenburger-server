@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация — 2-й Изенбургский полк</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; background: #ffffe0; color: #000; }
+  .top { background: #ff9900; border-bottom: 4px solid #000; text-align: center; padding: 10px; }
+  .top h1 { margin: 4px 0; font-size: 24px; color: #fff; text-shadow: 2px 2px #000; }
+  .top h2 { margin: 0; color: #000; font-size: 17px; }
+  .content { padding: 12px; max-width: 500px; width: 100%; margin: 0 auto; }
+  .box { border: 3px dashed #000; background: #fff; padding: 16px; margin-top: 14px; }
+  .box h2 { color: #d40000; margin-top: 0; font-size: 19px; text-align: center; }
+  .box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 2px solid #000; font-size: 15px; }
+  .box button { width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #000; background: #66ccff; font-size: 15px; cursor: pointer; }
+  .box button:hover { background: #99ddff; }
+  .box .guest { background: #ffff00; }
+  .box .switch { font-size: 14px; text-align: center; margin-top: 6px; }
+  .box .switch a { color: #0057b7; cursor: pointer; text-decoration: underline; }
+  .msg { font-size: 14px; color: #d40000; text-align: center; min-height: 18px; margin-bottom: 6px; }
+  .hint { font-size: 13px; color: #555; text-align: center; margin-bottom: 8px; }
+  .hidden { display: none; }
+  .foot { text-align: center; background: #0066cc; color: #fff; padding: 10px; margin-top: 20px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>ВОИНСКИЙ УСТАВ</h1>
+  <h2>2-й Изенбургский полк</h2>
+</div>
+<div class="content">
+  <div class="box">
+    <h2 id="title">Регистрация</h2>
+    <div class="msg" id="msg"></div>
+
+    <!-- Шаг 1: имя/пароль -->
+    <div id="step1">
+      <input id="login" placeholder="Имя">
+      <input id="email" type="email" placeholder="Почта">
+      <input id="pass" type="password" placeholder="Пароль">
+      <button onclick="goStep2()">Продолжить</button>
+      <button class="guest" onclick="guest()">Зайти как гость</button>
+      <div class="switch">
+        <span id="switchText">Уже есть аккаунт?</span>
+        <a onclick="toggleMode()" id="switchLink">Войти</a>
+      </div>
+    </div>
+
+    <!-- Шаг 2: код -->
+    <div id="step2" class="hidden">
+      <div class="hint" id="codeHint">Код отправлен на почту</div>
+      <input id="codeInput" placeholder="Код подтверждения" maxlength="6">
+      <button onclick="confirmCode()">Подтвердить</button>
+      <button onclick="backStep1()">Назад</button>
+    </div>
+  </div>
+</div>
+<div class="foot">2-й Изенбургский полк · Воинский Устав</div>
+
+<script>
+  let mode = 'register';     // register | login
+  let pendingCode = null;    // сгенерированный код
+  let pendingData = null;    // { login, pass, email }
+
+  function toggleMode() {
+    mode = mode === 'login' ? 'register' : 'login';
+    document.getElementById('title').textContent = mode === 'login' ? 'Вход' : 'Регистрация';
+    document.getElementById('switchText').textContent = mode === 'login' ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
+    document.getElementById('switchLink').textContent = mode === 'login' ? 'Зарегистрироваться' : 'Войти';
+    document.getElementById('msg').textContent = '';
+  }
+
+  function goStep2() {
+    const login = document.getElementById('login').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const pass = document.getElementById('pass').value.trim();
+    const msg = document.getElementById('msg');
+
+    if (login.length < 6 || pass.length < 6) {
+      msg.textContent = 'Имя и пароль слишком короткие';
+      return;
+    }
+    if (!email.includes('@')) {
+      msg.textContent = 'Укажи корректную почту';
+      return;
+    }
+
+    pendingData = { login, pass, email };
+
+    // Генерация 6-значного кода (заглушка вместо отправки на почту)
+    pendingCode = String(Math.floor(100000 + Math.random() * 900000));
+
+    // «Отправка» — показываем код в подсказке, чтобы можно было проверить
+    document.getElementById('codeHint').textContent =
+      'Код отправлен на ' + email + ' (для теста: ' + pendingCode + ')';
+
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('msg').textContent = '';
+    document.getElementById('codeInput').value = '';
+  }
+
+  function backStep1() {
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('msg').textContent = '';
+  }
+
+  function confirmCode() {
+    const code = document.getElementById('codeInput').value.trim();
+    const msg = document.getElementById('msg');
+
+    if (code !== pendingCode) {
+      msg.textContent = 'Неверный код';
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+    if (mode === 'register') {
+      if (users[pendingData.login]) {
+        msg.textContent = 'Такое имя уже занято';
+        return;
+      }
+      users[pendingData.login] = pendingData.pass;
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('currentUser', pendingData.login);
+      localStorage.removeItem('guest');
+      location.href = 'charter.html';
+    } else {
+      if (!users[pendingData.login] || users[pendingData.login] !== pendingData.pass) {
+        msg.textContent = 'Неверное имя или пароль';
+        return;
+      }
+      localStorage.setItem('currentUser', pendingData.login);
+      localStorage.removeItem('guest');
+      location.href = 'charter.html';
+    }
+  }
+
+  function guest() {
+    localStorage.removeItem('currentUser');
+    localStorage.setItem('guest', '1');
+    location.href = 'charter.html';
+  }
+</script>
+</body>
+</html>
