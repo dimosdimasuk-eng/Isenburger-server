@@ -95,7 +95,7 @@
     <h3>Опубликовать новость <span class="badge">Полковник</span></h3>
     <div class="msg" id="newsMsg"></div>
     <input id="newsTitle" placeholder="Заголовок новости">
-    <textarea id="newsBody" rows="4" placeholder="Текст новости..."></textarea>
+    <textarea id="newsBody" rows="4" placeholder="Текст новости... (**жирный**, - список)"></textarea>
     <button onclick="publishNews()">Опубликовать</button>
   </div>
 
@@ -131,6 +131,32 @@
     return String(str || '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
+  }
+
+  function formatPost(text) {
+    const safe = esc(text || '');
+    const lines = safe.split('\n');
+    let html = '';
+    let inList = false;
+
+    for (const line of lines) {
+      const formatted = line.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      if (/^\s*-\s+/.test(formatted)) {
+        if (!inList) {
+          html += '<ul style="margin:6px 0;padding-left:20px;">';
+          inList = true;
+        }
+        html += `<li>${formatted.replace(/^\s*-\s+/, '')}</li>`;
+      } else {
+        if (inList) {
+          html += '</ul>';
+          inList = false;
+        }
+        html += `${formatted}<br>`;
+      }
+    }
+    if (inList) html += '</ul>';
+    return html;
   }
 
   function safeImg(url) {
@@ -300,7 +326,7 @@
       }
 
       list.innerHTML = data.items.map((n) => {
-        const r = n.reactions || { like: 0, dislike: 0, clown: 0 };
+        const r = n.reactions || { like: 0, dislike: 0, clown: 0, check: 0 };
         const my = n.my_reaction;
         return `
         <div class="box">
@@ -313,16 +339,17 @@
             <span class="badge">Полковник</span>
             <span>· ${fmtDate(n.created_at)}</span>
           </div>
-          <div style="white-space:pre-wrap;">${esc(n.body)}</div>
+          <div>${formatPost(n.body)}</div>
 
           <div class="reactions">
             <button class="react-btn ${my === 'like' ? 'active' : ''}" onclick="reactNews(${n.id}, 'like')">👍 ${r.like}</button>
             <button class="react-btn ${my === 'dislike' ? 'active' : ''}" onclick="reactNews(${n.id}, 'dislike')">👎 ${r.dislike}</button>
             <button class="react-btn ${my === 'clown' ? 'active' : ''}" onclick="reactNews(${n.id}, 'clown')">🤡 ${r.clown}</button>
+            <button class="react-btn ${my === 'check' ? 'active' : ''}" onclick="reactNews(${n.id}, 'check')">✅ ${r.check}</button>
           </div>
 
           <div class="comments">
-          <b>Комментарии ${n.comments.length}:</b>
+            <b>Комментарии ${n.comments.length}:</b>
             <div style="margin-top:6px;">
               ${n.comments.map((c) => `
                 <div class="comment">
