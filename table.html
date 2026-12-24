@@ -25,13 +25,15 @@
   .box h3 { margin: 14px 0 6px; font-size: 16px; }
   .sub { font-size: 13px; color: #333; margin: 2px 0 8px; }
   .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; min-width: 640px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; min-width: 520px; }
   th, td { border: 1px solid #000; padding: 5px 6px; text-align: left; vertical-align: top; }
   th { background: #ffff00; }
   .scroll + .scroll { margin-top: 14px; }
-  .editor-panel { border: 2px solid #000; background: #ffffe0; padding: 10px; margin: 10px 0 12px; }
-  .editor-grid { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 6px; }
-  .editor-grid input, .btn-sm { border: 2px solid #000; padding: 6px 8px; font-size: 13px; font-family: Arial, sans-serif; }
+  .editor-panel { border: 2px solid #000; background: #ffffe0; padding: 8px 10px; margin: 8px 0 10px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(100px, 1fr)); gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 6px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 6px; }
+  input, .btn-sm { border: 2px solid #000; padding: 6px 8px; font-size: 13px; font-family: Arial, sans-serif; }
   .btn-sm { background: #66ccff; font-weight: bold; cursor: pointer; }
   .btn-sm:hover { background: #99ddff; }
   .btn-del { background: #ff6666; }
@@ -44,7 +46,8 @@
   .hidden { display: none !important; }
   .foot { text-align: center; background: #0066cc; color: #fff; padding: 10px; margin-top: 20px; font-size: 14px; }
   @media (max-width: 760px) {
-    .editor-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-6 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
   }
   @media (max-width: 480px) {
     :root { --lion-w: min(75vw, 240px); }
@@ -81,80 +84,102 @@
   <div class="box">
     <h2>Таблица солдат</h2>
     <p class="sub">Глав. ком штаб полка · Первая Рота Полка</p>
+    <div class="msg" id="tableMsg"></div>
 
-    <div class="editor-panel hidden" id="colonelPanel">
-      <b>Панель полковника: добавить солдата</b>
-      <div class="editor-grid" style="margin-top:8px;">
-        <input id="newFlag" placeholder="Флаг">
-        <input id="newNick" placeholder="Никнейм *">
-        <input id="newWarnings" placeholder="Выговоры">
-        <input id="newPoints" placeholder="Баллы">
-        <input id="newRank" placeholder="Звание">
-        <input id="newPosition" placeholder="Должность">
+    <!-- 1. Таблица солдат -->
+    <div class="editor-panel hidden" id="panel-soldiers">
+      <b>Добавить солдата</b>
+      <div class="grid-6" style="margin-top:6px;">
+        <input id="s-flag" placeholder="Флаг">
+        <input id="s-nick" placeholder="Никнейм *">
+        <input id="s-warn" placeholder="Выговоры">
+        <input id="s-pts" placeholder="Баллы">
+        <input id="s-rank" placeholder="Звание">
+        <input id="s-pos" placeholder="Должность">
       </div>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button class="btn-sm btn-save" onclick="addSoldier()">Добавить строку</button>
-        <div class="msg" id="rosterMsg"></div>
+      <div style="margin-top:6px;">
+        <button class="btn-sm btn-save" onclick="addRow('soldiers')">Добавить</button>
       </div>
     </div>
-
     <div class="scroll">
-      <table id="rosterTable">
+      <table>
         <thead>
-          <tr id="rosterHeadRow">
-            <th>Флаг</th>
-            <th>Никнейм</th>
-            <th>Выговоры</th>
-            <th>Баллы</th>
-            <th>Звание</th>
-            <th>Должность</th>
+          <tr id="head-soldiers">
+            <th>Флаг</th><th>Никнейм</th><th>Выговоры</th><th>Баллы</th><th>Звание</th><th>Должность</th>
           </tr>
         </thead>
-        <tbody id="rosterBody">
-          <tr><td colspan="6" class="empty-row">Таблица пуста.</td></tr>
-        </tbody>
+        <tbody id="body-soldiers"></tbody>
       </table>
     </div>
 
+    <!-- 2. Звания и баллы -->
     <h3>Звания и баллы</h3>
+    <div class="editor-panel hidden" id="panel-ranks">
+      <b>Добавить ранг</b>
+      <div class="grid-2" style="margin-top:6px;">
+        <input id="r-name" placeholder="Ранг *">
+        <input id="r-pts" placeholder="Баллы">
+      </div>
+      <div style="margin-top:6px;">
+        <button class="btn-sm btn-save" onclick="addRow('ranks')">Добавить</button>
+      </div>
+    </div>
     <div class="scroll">
       <table>
-        <tr><th>Ранг</th><th>Баллы</th></tr>
-        <tr><td>Полковник</td><td>УСМ.ПЛК</td></tr>
-        <tr><td>Подполковник</td><td>УСМ.ПЛК</td></tr>
-        <tr><td>Майор</td><td>УСМ.ПЛК</td></tr>
-        <tr><td>Капитан</td><td>УСМ. ПОДПЛК/ПЛК</td></tr>
-        <tr><td>Штабс-Капитан</td><td>УСМ. ПОДПЛК/ПЛК</td></tr>
-        <tr><td>Поручик</td><td>УСМ. ПОДПЛК/ПЛК</td></tr>
-        <tr><td>Подпоручик</td><td>УСМ. ПОДПЛК/ПЛК</td></tr>
-        <tr><td>Прапорщик</td><td>УСМ.ОФИЦ</td></tr>
-        <tr><td>Фельдфебель</td><td>УСМ.ОФИЦ</td></tr>
-        <tr><td>Портупей Прапорщик</td><td>УСМ.ОФИЦ</td></tr>
-        <tr><td>Подпрапорщик</td><td>150</td></tr>
-        <tr><td>Младший Унтер</td><td>50</td></tr>
-        <tr><td>Старший рядовой</td><td>20</td></tr>
-        <tr><td>Младший рядовой</td><td>0</td></tr>
+        <thead>
+          <tr id="head-ranks"><th>Ранг</th><th>Баллы</th></tr>
+        </thead>
+        <tbody id="body-ranks"></tbody>
       </table>
     </div>
-    <p class="sub">После повышения баллы обнуляются.</p>
+    <p class="sub" id="ranksNoteText">После повышения баллы обнуляются.</p>
+    <div class="editor-panel hidden" id="panel-note">
+      <div class="grid-2">
+        <input id="noteInput" placeholder="Примечание под таблицей званий">
+        <button class="btn-sm btn-save" onclick="saveNote()">Сохранить примечание</button>
+      </div>
+    </div>
 
+    <!-- 3. За что баллы? -->
     <h3>За что баллы?</h3>
+    <div class="editor-panel hidden" id="panel-rewards">
+      <b>Добавить действие</b>
+      <div class="grid-2" style="margin-top:6px;">
+        <input id="w-action" placeholder="Действие *">
+        <input id="w-pts" placeholder="Баллы">
+      </div>
+      <div style="margin-top:6px;">
+        <button class="btn-sm btn-save" onclick="addRow('rewards')">Добавить</button>
+      </div>
+    </div>
     <div class="scroll">
       <table>
-        <tr><th>Действие</th><th>Баллы</th></tr>
-        <tr><td>Битва/Треня</td><td>2 балла</td></tr>
-        <tr><td>Рекрутинг</td><td>5 баллов</td></tr>
-        <tr><td>Флаггардинг</td><td>1 балл</td></tr>
-        <tr><td>1-Е место(К)</td><td>2 балла</td></tr>
-        <tr><td>2 и 3 места(К)</td><td>1 балл</td></tr>
-        <tr><td>Захват флага</td><td>2 балла</td></tr>
+        <thead>
+          <tr id="head-rewards"><th>Действие</th><th>Баллы</th></tr>
+        </thead>
+        <tbody id="body-rewards"></tbody>
       </table>
     </div>
 
+    <!-- 4. Доска почёта мерков -->
     <h3>Доска почёта мерков</h3>
+    <div class="editor-panel hidden" id="panel-mercs">
+      <b>Добавить запись в доску почёта</b>
+      <div class="grid-3" style="margin-top:6px;">
+        <input id="m-merc" placeholder="Мерк">
+        <input id="m-desc" placeholder="Описание">
+        <input id="m-pts" placeholder="Баллы">
+      </div>
+      <div style="margin-top:6px;">
+        <button class="btn-sm btn-save" onclick="addRow('mercs')">Добавить</button>
+      </div>
+    </div>
     <div class="scroll">
       <table>
-        <tr><th>Мерк</th><th>Описание</th><th>Баллы</th></tr>
+        <thead>
+          <tr id="head-mercs"><th>Мерк</th><th>Описание</th><th>Баллы</th></tr>
+        </thead>
+        <tbody id="body-mercs"></tbody>
       </table>
     </div>
   </div>
@@ -170,8 +195,14 @@
   const isGuest = !token || localStorage.getItem('guest') === '1';
 
   let isColonel = false;
-  let soldiers = [];
-  let editingId = null;
+  let editing = { section: null, id: null };
+  let dataState = {
+    soldiers: [],
+    ranks: [],
+    rewards: [],
+    mercs: [],
+    ranksNote: 'После повышения баллы обнуляются.',
+  };
 
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, (c) => ({
@@ -180,79 +211,152 @@
   }
 
   function setMsg(text, ok = false) {
-    const el = document.getElementById('rosterMsg');
+    const el = document.getElementById('tableMsg');
     el.className = ok ? 'msg ok' : 'msg';
     el.textContent = text || '';
   }
 
-  function renderHeader() {
-    const headRow = document.getElementById('rosterHeadRow');
-    const existingActionTh = headRow.querySelector('.actions-th');
-    if (isColonel && !existingActionTh) {
+  function syncActionHead(headId, baseCols) {
+    const tr = document.getElementById(headId);
+    const existing = tr.querySelector('.actions-th');
+    if (isColonel && !existing) {
       const th = document.createElement('th');
       th.className = 'actions-th';
       th.textContent = 'Действия';
-      headRow.appendChild(th);
-    } else if (!isColonel && existingActionTh) {
-      existingActionTh.remove();
+      tr.appendChild(th);
+    } else if (!isColonel && existing) {
+      existing.remove();
     }
+    return isColonel ? baseCols + 1 : baseCols;
   }
 
-  function renderRows() {
-    renderHeader();
-    const tbody = document.getElementById('rosterBody');
-    const cols = isColonel ? 7 : 6;
+  function renderAll() {
+    document.getElementById('ranksNoteText').textContent = dataState.ranksNote || '';
+    document.getElementById('noteInput').value = dataState.ranksNote || '';
 
-    if (!soldiers.length) {
-      tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-row">Таблица пуста.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = soldiers.map((s) => {
-      if (isColonel && editingId === s.id) {
-        return `
-          <tr>
-            <td><input id="edit-flag-${s.id}" value="${esc(s.flag)}" style="width:100%;"></td>
-            <td><input id="edit-nick-${s.id}" value="${esc(s.nickname)}" style="width:100%;"></td>
-            <td><input id="edit-warn-${s.id}" value="${esc(s.warnings)}" style="width:100%;"></td>
-            <td><input id="edit-pts-${s.id}" value="${esc(s.points)}" style="width:100%;"></td>
-            <td><input id="edit-rank-${s.id}" value="${esc(s.rank)}" style="width:100%;"></td>
-            <td><input id="edit-pos-${s.id}" value="${esc(s.position)}" style="width:100%;"></td>
+    // Soldiers
+    const sCols = syncActionHead('head-soldiers', 6);
+    const sBody = document.getElementById('body-soldiers');
+    if (!dataState.soldiers.length) {
+      sBody.innerHTML = `<tr><td colspan="${sCols}" class="empty-row">Таблица пуста.</td></tr>`;
+    } else {
+      sBody.innerHTML = dataState.soldiers.map((s) => {
+        if (isColonel && editing.section === 'soldiers' && editing.id === s.id) {
+          return `<tr>
+            <td><input id="e-s-flag-${s.id}" value="${esc(s.flag)}" style="width:100%"></td>
+            <td><input id="e-s-nick-${s.id}" value="${esc(s.nickname)}" style="width:100%"></td>
+            <td><input id="e-s-warn-${s.id}" value="${esc(s.warnings)}" style="width:100%"></td>
+            <td><input id="e-s-pts-${s.id}" value="${esc(s.points)}" style="width:100%"></td>
+            <td><input id="e-s-rank-${s.id}" value="${esc(s.rank)}" style="width:100%"></td>
+            <td><input id="e-s-pos-${s.id}" value="${esc(s.position)}" style="width:100%"></td>
             <td class="actions-cell">
-              <button class="btn-sm btn-save" onclick="saveSoldier(${s.id})">Сохранить</button>
+              <button class="btn-sm btn-save" onclick="saveRow('soldiers', ${s.id})">Сохранить</button>
               <button class="btn-sm" onclick="cancelEdit()">Отмена</button>
             </td>
-          </tr>
-        `;
-      }
+          </tr>`;
+        }
+        return `<tr>
+          <td>${esc(s.flag)}</td><td>${esc(s.nickname)}</td><td>${esc(s.warnings)}</td>
+          <td>${esc(s.points)}</td><td>${esc(s.rank)}</td><td>${esc(s.position)}</td>
+          ${isColonel ? `<td class="actions-cell">
+            <button class="btn-sm" onclick="startEdit('soldiers', ${s.id})">Изменить</button>
+            <button class="btn-sm btn-del" onclick="deleteRow('soldiers', ${s.id})">Удалить</button>
+          </td>` : ''}
+        </tr>`;
+      }).join('');
+    }
 
-      return `
-        <tr>
-          <td>${esc(s.flag)}</td>
-          <td>${esc(s.nickname)}</td>
-          <td>${esc(s.warnings)}</td>
-          <td>${esc(s.points)}</td>
-          <td>${esc(s.rank)}</td>
-          <td>${esc(s.position)}</td>
-          ${isColonel ? `
+    // Ranks
+    const rCols = syncActionHead('head-ranks', 2);
+    const rBody = document.getElementById('body-ranks');
+    if (!dataState.ranks.length) {
+      rBody.innerHTML = `<tr><td colspan="${rCols}" class="empty-row">Пусто.</td></tr>`;
+    } else {
+      rBody.innerHTML = dataState.ranks.map((r) => {
+        if (isColonel && editing.section === 'ranks' && editing.id === r.id) {
+          return `<tr>
+            <td><input id="e-r-name-${r.id}" value="${esc(r.rank_name)}" style="width:100%"></td>
+            <td><input id="e-r-pts-${r.id}" value="${esc(r.points)}" style="width:100%"></td>
             <td class="actions-cell">
-              <button class="btn-sm" onclick="startEdit(${s.id})">Изменить</button>
-              <button class="btn-sm btn-del" onclick="deleteSoldier(${s.id})">Удалить</button>
+              <button class="btn-sm btn-save" onclick="saveRow('ranks', ${r.id})">Сохранить</button>
+              <button class="btn-sm" onclick="cancelEdit()">Отмена</button>
             </td>
-          ` : ''}
-        </tr>
-      `;
-    }).join('');
+          </tr>`;
+        }
+        return `<tr>
+          <td>${esc(r.rank_name)}</td><td>${esc(r.points)}</td>
+          ${isColonel ? `<td class="actions-cell">
+            <button class="btn-sm" onclick="startEdit('ranks', ${r.id})">Изменить</button>
+            <button class="btn-sm btn-del" onclick="deleteRow('ranks', ${r.id})">Удалить</button>
+          </td>` : ''}
+        </tr>`;
+      }).join('');
+    }
+
+    // Rewards
+    const wCols = syncActionHead('head-rewards', 2);
+    const wBody = document.getElementById('body-rewards');
+    if (!dataState.rewards.length) {
+      wBody.innerHTML = `<tr><td colspan="${wCols}" class="empty-row">Пусто.</td></tr>`;
+    } else {
+      wBody.innerHTML = dataState.rewards.map((w) => {
+        if (isColonel && editing.section === 'rewards' && editing.id === w.id) {
+          return `<tr>
+            <td><input id="e-w-act-${w.id}" value="${esc(w.action_name)}" style="width:100%"></td>
+            <td><input id="e-w-pts-${w.id}" value="${esc(w.points)}" style="width:100%"></td>
+            <td class="actions-cell">
+              <button class="btn-sm btn-save" onclick="saveRow('rewards', ${w.id})">Сохранить</button>
+              <button class="btn-sm" onclick="cancelEdit()">Отмена</button>
+            </td>
+          </tr>`;
+        }
+        return `<tr>
+          <td>${esc(w.action_name)}</td><td>${esc(w.points)}</td>
+          ${isColonel ? `<td class="actions-cell">
+            <button class="btn-sm" onclick="startEdit('rewards', ${w.id})">Изменить</button>
+            <button class="btn-sm btn-del" onclick="deleteRow('rewards', ${w.id})">Удалить</button>
+          </td>` : ''}
+        </tr>`;
+      }).join('');
+    }
+
+    // Mercs
+    const mCols = syncActionHead('head-mercs', 3);
+    const mBody = document.getElementById('body-mercs');
+    if (!dataState.mercs.length) {
+      mBody.innerHTML = `<tr><td colspan="${mCols}" class="empty-row">Пусто.</td></tr>`;
+    } else {
+      mBody.innerHTML = dataState.mercs.map((m) => {
+        if (isColonel && editing.section === 'mercs' && editing.id === m.id) {
+          return `<tr>
+            <td><input id="e-m-merc-${m.id}" value="${esc(m.merc)}" style="width:100%"></td>
+            <td><input id="e-m-desc-${m.id}" value="${esc(m.description)}" style="width:100%"></td>
+            <td><input id="e-m-pts-${m.id}" value="${esc(m.points)}" style="width:100%"></td>
+            <td class="actions-cell">
+              <button class="btn-sm btn-save" onclick="saveRow('mercs', ${m.id})">Сохранить</button>
+              <button class="btn-sm" onclick="cancelEdit()">Отмена</button>
+            </td>
+          </tr>`;
+        }
+        return `<tr>
+          <td>${esc(m.merc)}</td><td>${esc(m.description)}</td><td>${esc(m.points)}</td>
+          ${isColonel ? `<td class="actions-cell">
+            <button class="btn-sm" onclick="startEdit('mercs', ${m.id})">Изменить</button>
+            <button class="btn-sm btn-del" onclick="deleteRow('mercs', ${m.id})">Удалить</button>
+          </td>` : ''}
+        </tr>`;
+      }).join('');
+    }
   }
 
-  function startEdit(id) {
-    editingId = id;
-    renderRows();
+  function startEdit(section, id) {
+    editing = { section, id };
+    renderAll();
   }
 
   function cancelEdit() {
-    editingId = null;
-    renderRows();
+    editing = { section: null, id: null };
+    renderAll();
   }
 
   async function initRole() {
@@ -265,107 +369,145 @@
       const me = await res.json();
       if (me.role === 'colonel') {
         isColonel = true;
-        document.getElementById('colonelPanel').classList.remove('hidden');
+        ['panel-soldiers', 'panel-ranks', 'panel-note', 'panel-rewards', 'panel-mercs'].forEach((id) =>
+          document.getElementById(id).classList.remove('hidden')
+        );
       }
     } catch {}
   }
 
-  async function loadRoster() {
+  async function loadTables() {
     try {
-      const res = await fetch(`${API_URL}/api/roster`);
+      const res = await fetch(`${API_URL}/api/tables`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Ошибка загрузки');
-      soldiers = data.items || [];
-      renderRows();
+      dataState = {
+        soldiers: data.soldiers || [],
+        ranks: data.ranks || [],
+        rewards: data.rewards || [],
+        mercs: data.mercs || [],
+        ranksNote: data.ranksNote ?? 'После повышения баллы обнуляются.',
+      };
+      renderAll();
     } catch {
-      const cols = isColonel ? 7 : 6;
-      document.getElementById('rosterBody').innerHTML =
-        `<tr><td colspan="${cols}" class="empty-row">Таблица пуста.</td></tr>`;
+      renderAll();
     }
   }
 
-  async function addSoldier() {
-    setMsg('');
-    const payload = {
-      flag: document.getElementById('newFlag').value.trim(),
-      nickname: document.getElementById('newNick').value.trim(),
-      warnings: document.getElementById('newWarnings').value.trim(),
-      points: document.getElementById('newPoints').value.trim(),
-      rank: document.getElementById('newRank').value.trim(),
-      position: document.getElementById('newPosition').value.trim(),
+  function collectPayload(section, id = null) {
+    if (section === 'soldiers') {
+      return id ? {
+        flag: document.getElementById(`e-s-flag-${id}`).value.trim(),
+        nickname: document.getElementById(`e-s-nick-${id}`).value.trim(),
+        warnings: document.getElementById(`e-s-warn-${id}`).value.trim(),
+        points: document.getElementById(`e-s-pts-${id}`).value.trim(),
+        rank: document.getElementById(`e-s-rank-${id}`).value.trim(),
+        position: document.getElementById(`e-s-pos-${id}`).value.trim(),
+      } : {
+        flag: document.getElementById('s-flag').value.trim(),
+        nickname: document.getElementById('s-nick').value.trim(),
+        warnings: document.getElementById('s-warn').value.trim(),
+        points: document.getElementById('s-pts').value.trim(),
+        rank: document.getElementById('s-rank').value.trim(),
+        position: document.getElementById('s-pos').value.trim(),
+      };
+    }
+    if (section === 'ranks') {
+      return id ? {
+        rank_name: document.getElementById(`e-r-name-${id}`).value.trim(),
+        points: document.getElementById(`e-r-pts-${id}`).value.trim(),
+      } : {
+        rank_name: document.getElementById('r-name').value.trim(),
+        points: document.getElementById('r-pts').value.trim(),
+      };
+    }
+    if (section === 'rewards') {
+      return id ? {
+        action_name: document.getElementById(`e-w-act-${id}`).value.trim(),
+        points: document.getElementById(`e-w-pts-${id}`).value.trim(),
+      } : {
+        action_name: document.getElementById('w-action').value.trim(),
+        points: document.getElementById('w-pts').value.trim(),
+      };
+    }
+    return id ? {
+      merc: document.getElementById(`e-m-merc-${id}`).value.trim(),
+      description: document.getElementById(`e-m-desc-${id}`).value.trim(),
+      points: document.getElementById(`e-m-pts-${id}`).value.trim(),
+    } : {
+      merc: document.getElementById('m-merc').value.trim(),
+      description: document.getElementById('m-desc').value.trim(),
+      points: document.getElementById('m-pts').value.trim(),
     };
+  }
 
-    const res = await fetch(`${API_URL}/api/roster`, {
+  function clearAddInputs(section) {
+    const map = {
+      soldiers: ['s-flag', 's-nick', 's-warn', 's-pts', 's-rank', 's-pos'],
+      ranks: ['r-name', 'r-pts'],
+      rewards: ['w-action', 'w-pts'],
+      mercs: ['m-merc', 'm-desc', 'm-pts'],
+    };
+    (map[section] || []).forEach((id) => (document.getElementById(id).value = ''));
+  }
+
+  async function addRow(section) {
+    setMsg('');
+    const res = await fetch(`${API_URL}/api/tables/${section}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(collectPayload(section)),
     });
     const data = await res.json();
-    if (!res.ok) {
-      setMsg(data.error || 'Не удалось добавить строку');
-      return;
-    }
-
-    ['newFlag', 'newNick', 'newWarnings', 'newPoints', 'newRank', 'newPosition'].forEach((id) => {
-      document.getElementById(id).value = '';
-    });
+    if (!res.ok) return setMsg(data.error || 'Ошибка добавления');
+    clearAddInputs(section);
     setMsg('Строка добавлена', true);
-    await loadRoster();
+    await loadTables();
   }
 
-  async function saveSoldier(id) {
+  async function saveRow(section, id) {
     setMsg('');
-    const payload = {
-      flag: document.getElementById(`edit-flag-${id}`).value.trim(),
-      nickname: document.getElementById(`edit-nick-${id}`).value.trim(),
-      warnings: document.getElementById(`edit-warn-${id}`).value.trim(),
-      points: document.getElementById(`edit-pts-${id}`).value.trim(),
-      rank: document.getElementById(`edit-rank-${id}`).value.trim(),
-      position: document.getElementById(`edit-pos-${id}`).value.trim(),
-    };
-
-    const res = await fetch(`${API_URL}/api/roster/${id}`, {
+    const res = await fetch(`${API_URL}/api/tables/${section}/${id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(collectPayload(section, id)),
     });
     const data = await res.json();
-    if (!res.ok) {
-      setMsg(data.error || 'Не удалось сохранить изменения');
-      return;
-    }
-
-    editingId = null;
-    setMsg('Строка обновлена', true);
-    await loadRoster();
+    if (!res.ok) return setMsg(data.error || 'Ошибка сохранения');
+    editing = { section: null, id: null };
+    setMsg('Изменения сохранены', true);
+    await loadTables();
   }
 
-  async function deleteSoldier(id) {
-    if (!confirm('Удалить эту строку из таблицы?')) return;
+  async function deleteRow(section, id) {
+    if (!confirm('Удалить эту строку?')) return;
     setMsg('');
-
-    const res = await fetch(`${API_URL}/api/roster/${id}`, {
+    const res = await fetch(`${API_URL}/api/tables/${section}/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = await res.json();
-    if (!res.ok) {
-      setMsg(data.error || 'Не удалось удалить строку');
-      return;
-    }
-
-    if (editingId === id) editingId = null;
+    if (!res.ok) return setMsg(data.error || 'Ошибка удаления');
+    if (editing.section === section && editing.id === id) editing = { section: null, id: null };
     setMsg('Строка удалена', true);
-    await loadRoster();
+    await loadTables();
   }
 
-  initRole().then(loadRoster);
+  async function saveNote() {
+    setMsg('');
+    const ranksNote = document.getElementById('noteInput').value.trim();
+    const res = await fetch(`${API_URL}/api/tables/note`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ ranksNote }),
+    });
+    const data = await res.json();
+    if (!res.ok) return setMsg(data.error || 'Ошибка сохранения примечания');
+    setMsg('Примечание сохранено', true);
+    await loadTables();
+  }
+
+  initRole().then(loadTables);
 </script>
 </body>
 </html>
