@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новости — 2-й Изенбургский полк</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; background: #ffffe0; color: #000; }
+  .top { background: #ff9900; border-bottom: 4px solid #000; text-align: center; padding: 10px; }
+  .top h1 { margin: 4px 0; font-size: 24px; color: #fff; text-shadow: 2px 2px #000; }
+  .top h2 { margin: 0; font-size: 17px; }
+  .nav { background: #0066cc; padding: 8px; text-align: center; border-bottom: 3px solid #000; }
+  .nav a { color: #fff; text-decoration: none; margin: 0 10px; font-weight: bold; }
+  .nav a:hover { text-decoration: underline; }
+  .content { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .box { border: 3px dashed #000; background: #fff; padding: 14px; margin-top: 14px; }
+  .box h3 { margin: 0 0 8px; color: #d40000; }
+  .meta { font-size: 13px; color: #444; margin-bottom: 8px; }
+  .badge { display: inline-block; background: #d40000; color: #fff; padding: 2px 6px; font-size: 12px; font-weight: bold; border: 1px solid #000; }
+  input, textarea, button { width: 100%; padding: 9px; margin-bottom: 8px; border: 2px solid #000; font-size: 14px; font-family: Arial, sans-serif; }
+  button { background: #66ccff; cursor: pointer; font-weight: bold; }
+  button:hover { background: #99ddff; }
+  .comments { margin-top: 12px; padding-top: 10px; border-top: 2px dashed #000; }
+  .comment { background: #ffffe0; border: 1px solid #000; padding: 6px 8px; margin-bottom: 6px; font-size: 14px; }
+  .msg { font-size: 14px; color: #d40000; text-align: center; min-height: 18px; }
+  .msg.ok { color: #007a00; }
+  .guest-note { font-size: 13px; color: #555; background: #eee; border: 1px solid #999; padding: 6px; text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>НОВОСТИ ПОЛКА</h1>
+  <h2>2-й Изенбургский полк</h2>
+</div>
+
+<div class="nav">
+  <a href="charter.html">Устав</a>
+  <a href="novostu.html">Новости</a>
+  <a href="auth.html" id="authLink">Войти</a>
+</div>
+
+<div class="content">
+  <div class="box hidden" id="colonelBox">
+    <h3>Опубликовать новость <span class="badge">Полковник</span></h3>
+    <div class="msg" id="newsMsg"></div>
+    <input id="newsTitle" placeholder="Заголовок новости">
+    <textarea id="newsBody" rows="4" placeholder="Текст новости..."></textarea>
+    <button onclick="publishNews()">Опубликовать</button>
+  </div>
+
+  <div id="newsList">
+    <div class="box">Загрузка новостей...</div>
+  </div>
+</div>
+
+<script>
+  const API_URL = 'https://polished-pond-4fbb929108418lapqoisen.dimosdimasuk.workers.dev';
+  const token = localStorage.getItem('token') || '';
+  const isGuest = !token || localStorage.getItem('guest') === '1';
+
+  let currentUser = null;
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function fmtDate(ms) {
+    return new Date(ms).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  async function initUser() {
+    const authLink = document.getElementById('authLink');
+    if (isGuest) {
+      authLink.textContent = 'Войти';
+      return;
+    }
+    try {
+      const res = await fetch(`${API_URL}/api/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      currentUser = await res.json();
+      authLink.textContent = currentUser.username;
+      if (currentUser.role === 'colonel') {
+        document.getElementById('colonelBox').classList.remove('hidden');
+      }
+    } catch {}
+  }
+
+  async function loadNews() {
+    const list = document.getElementById('newsList');
+    try {
+      const res = await fetch(`${API_URL}/api/news`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка');
+
+      if (!data.items.length) {
+        list.innerHTML = '<div class="box">Пока новостей нет.</div>';
+        return;
+      }
+
+      list.innerHTML = data.items.map((n) => `
+        <div class="box">
+          <h3>${esc(n.title)}</h3>
+          <div class="meta">
+            <span class="badge">Полковник</span>
+            <b>${esc(n.author_name)}</b> · ${fmtDate(n.created_at)}
+          </div>
+          <div style="white-space:pre-wrap;">${esc(n.body)}</div>
+
+          <div class="comments">
+            <b>Комментарии (${n.comments.length}):</b>
+            <div style="margin-top:6px;">
+              ${n.comments.map((c) => `
+                <div class="comment">
+                  <b>${esc(c.author_name)}</b> <span style="font-size:12px;color:#666;">${fmtDate(c.created_at)}</span><br>
+                  ${esc(c.text)}
+                </div>
+              `).join('') || '<div style="font-size:13px;color:#666;">Комментариев пока нет.</div>'}
+            </div>
+
+            ${isGuest ? `
+              <div class="guest-note">Гости не могут писать комментарии. <a href="auth.html">Войти или зарегистрироваться</a></div>
+            ` : `
+              <div style="margin-top:8px;">
+                <input id="c-${n.id}" placeholder="Написать комментарий...">
+                <button onclick="addComment(${n.id})">Отправить комментарий</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `).join('');
+    } catch {
+      list.innerHTML = '<div class="box">Не удалось загрузить новости.</div>';
+    }
+  }
+
+  async function publishNews() {
+    const title = document.getElementById('newsTitle').value.trim();
+    const body = document.getElementById('newsBody').value.trim();
+    const msg = document.getElementById('newsMsg');
+    msg.className = 'msg';
+    msg.textContent = '';
+
+    const res = await fetch(`${API_URL}/api/news`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ title, body }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msg.textContent = data.error || 'Ошибка публикации';
+      return;
+    }
+
+    document.getElementById('newsTitle').value = '';
+    document.getElementById('newsBody').value = '';
+    msg.className = 'msg ok';
+    msg.textContent = 'Новость опубликована!';
+    loadNews();
+  }
+
+  async function addComment(newsId) {
+    const input = document.getElementById(`c-${newsId}`);
+    const text = input.value.trim();
+    if (!text) return;
+
+    const res = await fetch(`${API_URL}/api/comments`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ newsId, text }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Не удалось отправить комментарий');
+      return;
+    }
+    input.value = '';
+    loadNews();
+  }
+
+  initUser().then(loadNews);
+</script>
+</body>
+</html>
