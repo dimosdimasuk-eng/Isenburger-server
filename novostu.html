@@ -21,6 +21,9 @@
   .content { max-width: 720px; margin: 0 auto; padding: 12px; }
   .box { border: 3px dashed #000; background: #fff; padding: 14px; margin-top: 14px; }
   .box h3 { margin: 0 0 8px; color: #d40000; }
+  .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .btn-del-post { width: auto; margin: 0; padding: 3px 8px; font-size: 12px; background: #ff6666; flex-shrink: 0; }
+  .btn-del-post:hover { background: #ff8888; }
   .profile-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .avatar { width: 56px; height: 56px; object-fit: cover; border: 2px solid #000; background: #eee; flex-shrink: 0; }
   .avatar-sm { width: 24px; height: 24px; object-fit: cover; border: 1px solid #000; vertical-align: middle; margin-right: 4px; }
@@ -328,9 +331,13 @@
       list.innerHTML = data.items.map((n) => {
         const r = n.reactions || { like: 0, dislike: 0, clown: 0, check: 0 };
         const my = n.my_reaction;
+        const canDelete = currentUser && currentUser.role === 'colonel' && currentUser.id === n.author_id;
         return `
         <div class="box">
-          <h3>${esc(n.title)}</h3>
+          <div class="post-head">
+            <h3>${esc(n.title)}</h3>
+            ${canDelete ? `<button class="btn-del-post" onclick="deleteNews(${n.id})">Удалить</button>` : ''}
+          </div>
           <div class="meta">
             <button class="user-link" onclick="openUserModal('${esc(n.author_name)}')">
               <img class="avatar-sm" src="${esc(safeImg(n.author_avatar))}" alt="">
@@ -379,6 +386,21 @@
     } catch {
       list.innerHTML = '<div class="box">Не удалось загрузить новости.</div>';
     }
+  }
+
+  async function deleteNews(newsId) {
+    if (!confirm('Удалить этот пост вместе с комментариями и реакциями?')) return;
+
+    const res = await fetch(`${API_URL}/api/news/${newsId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Не удалось удалить пост');
+      return;
+    }
+    loadNews();
   }
 
   async function reactNews(newsId, reaction) {
