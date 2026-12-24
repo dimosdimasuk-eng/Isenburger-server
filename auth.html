@@ -21,9 +21,9 @@
   .box .switch { font-size: 14px; text-align: center; margin-top: 6px; }
   .box .switch a { color: #0057b7; cursor: pointer; text-decoration: underline; }
   .msg { font-size: 14px; color: #d40000; text-align: center; min-height: 18px; margin-bottom: 6px; }
-  .hint { font-size: 13px; color: #555; text-align: center; margin-bottom: 8px; }
-  .hidden { display: none; }
+  .msg.ok { color: #007a00; }
   .foot { text-align: center; background: #0066cc; color: #fff; padding: 10px; margin-top: 20px; font-size: 14px; }
+  .hidden { display: none; }
 </style>
 </head>
 <body>
@@ -36,135 +36,147 @@
     <h2 id="title">Регистрация</h2>
     <div class="msg" id="msg"></div>
 
-    <div id="step1">
-      <input id="name" placeholder="Имя">
-      <input id="email" type="email" placeholder="Почта">
-      <input id="pass" type="password" placeholder="Пароль">
-      <button onclick="doSignUp()" id="mainBtn">Зарегистрироваться</button>
-      <button class="guest" onclick="guest()">Зайти как гость</button>
-      <div class="switch">
-        <span id="switchText">Уже есть аккаунт?</span>
-        <a onclick="toggleMode()" id="switchLink">Войти</a>
-      </div>
-    </div>
+    <input id="login" placeholder="Имя (от 3 символов)">
+    <input id="email" type="email" placeholder="E-mail">
+    <input id="pass" type="password" placeholder="Пароль (от 6 символов)">
+    <input id="code" class="hidden" placeholder="6-значный код из письма">
 
-    <div id="step2" class="hidden">
-      <div class="hint" id="codeHint">Введи код из письма</div>
-      <input id="codeInput" placeholder="Код подтверждения" maxlength="6">
-      <button onclick="confirmCode()">Подтвердить</button>
-      <button onclick="backStep1()">Назад</button>
+    <button onclick="doAction()" id="mainBtn">Зарегистрироваться</button>
+    <button class="guest" onclick="guest()">Зайти как гость</button>
+
+    <div class="switch" id="switchWrap">
+      <span id="switchText">Уже есть аккаунт?</span>
+      <a onclick="toggleMode()" id="switchLink">Войти</a>
     </div>
   </div>
 </div>
-<div class="foot">2-й Изенбургский полк · Воинский Устав</div>
+<div class="foot">2-й Изенбургский полк</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // ====== ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE ======
-  const SUPABASE_URL = 'https://ТВОЙ_ПРОЕКТ.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_...';
-  // ============================================
+  const API_URL = 'https://polished-pond-4fbb929108418lapqoisen.dimosdimasuk.workers.dev/';
 
-  const { createClient } = supabase;
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let mode = 'register'; // 'register' | 'login' | 'verify'
+  let pendingEmail = '';
 
-  let mode = 'register'; // register | login
+  function setMsg(text, ok = false) {
+    const msg = document.getElementById('msg');
+    msg.textContent = text;
+    msg.className = ok ? 'msg ok' : 'msg';
+  }
+
+  function renderMode() {
+    const title = document.getElementById('title');
+    const mainBtn = document.getElementById('mainBtn');
+    const loginEl = document.getElementById('login');
+    const emailEl = document.getElementById('email');
+    const passEl = document.getElementById('pass');
+    const codeEl = document.getElementById('code');
+    const switchWrap = document.getElementById('switchWrap');
+    const switchText = document.getElementById('switchText');
+    const switchLink = document.getElementById('switchLink');
+
+    loginEl.classList.add('hidden');
+    emailEl.classList.add('hidden');
+    passEl.classList.add('hidden');
+    codeEl.classList.add('hidden');
+    switchWrap.classList.remove('hidden');
+
+    if (mode === 'register') {
+      title.textContent = 'Регистрация';
+      mainBtn.textContent = 'Зарегистрироваться';
+      loginEl.placeholder = 'Имя (от 3 символов)';
+      loginEl.classList.remove('hidden');
+      emailEl.classList.remove('hidden');
+      passEl.classList.remove('hidden');
+      switchText.textContent = 'Уже есть аккаунт?';
+      switchLink.textContent = 'Войти';
+    } else if (mode === 'login') {
+      title.textContent = 'Вход';
+      mainBtn.textContent = 'Войти';
+      loginEl.placeholder = 'Имя или e-mail';
+      loginEl.classList.remove('hidden');
+      passEl.classList.remove('hidden');
+      switchText.textContent = 'Нет аккаунта?';
+      switchLink.textContent = 'Зарегистрироваться';
+    } else if (mode === 'verify') {
+      title.textContent = 'Подтверждение почты';
+      mainBtn.textContent = 'Подтвердить код';
+      codeEl.classList.remove('hidden');
+      switchWrap.classList.add('hidden');
+    }
+  }
 
   function toggleMode() {
     mode = mode === 'login' ? 'register' : 'login';
-    document.getElementById('title').textContent = mode === 'login' ? 'Вход' : 'Регистрация';
-    document.getElementById('mainBtn').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
-    document.getElementById('switchText').textContent = mode === 'login' ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
-    document.getElementById('switchLink').textContent = mode === 'login' ? 'Зарегистрироваться' : 'Войти';
-    document.getElementById('msg').textContent = '';
+    setMsg('');
+    renderMode();
   }
 
-  async function doSignUp() {
-    const name = document.getElementById('name').value.trim();
+  async function doAction() {
+    const login = document.getElementById('login').value.trim();
     const email = document.getElementById('email').value.trim();
-    const pass = document.getElementById('pass').value.trim();
-    const msg = document.getElementById('msg');
+    const pass = document.getElementById('pass').value;
+    const code = document.getElementById('code').value.trim();
 
-    if (!email.includes('@') || pass.length < 6) {
-      msg.textContent = 'Проверь почту и пароль (минимум 6 символов)';
-      return;
-    }
+    try {
+      if (mode === 'register') {
+        const res = await fetch(`${API_URL}/api/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: login, email, password: pass }),
+        });
+        const data = await res.json();
+        if (!res.ok) return setMsg(data.error || 'Ошибка регистрации');
 
-    if (mode === 'register') {
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password: pass,
-        options: { data: { name } }
-      });
+        pendingEmail = email;
+        mode = 'verify';
+        renderMode();
+        setMsg('Код отправлен на почту!', true);
+      } else if (mode === 'verify') {
+        const res = await fetch(`${API_URL}/api/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: pendingEmail, code }),
+        });
+        const data = await res.json();
+        if (!res.ok) return setMsg(data.error || 'Неверный код');
 
-      if (error) {
-        msg.textContent = error.message;
-        return;
-      }
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('currentUser', data.username);
+        localStorage.removeItem('guest');
+        location.href = 'charter.html';
+      } else if (mode === 'login') {
+        const res = await fetch(`${API_URL}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login, password: pass }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (data.needVerify) {
+            pendingEmail = data.email;
+            mode = 'verify';
+            renderMode();
+          }
+          return setMsg(data.error || 'Ошибка входа');
+        }
 
-      if (data.user && !data.session) {
-        document.getElementById('step1').classList.add('hidden');
-        document.getElementById('step2').classList.remove('hidden');
-        document.getElementById('codeHint').textContent =
-          'Код отправлен на ' + email + '. Проверь почту.';
-      } else {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('currentUser', data.username);
+        localStorage.removeItem('guest');
         location.href = 'charter.html';
       }
-    } else {
-      const { error } = await sb.auth.signInWithPassword({
-        email,
-        password: pass
-      });
-
-      if (error) {
-        msg.textContent = error.message;
-        return;
-      }
-
-      location.href = 'charter.html';
+    } catch (e) {
+      setMsg('Не удалось связаться с сервером');
     }
-  }
-
-  async function confirmCode() {
-    const code = document.getElementById('codeInput').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const msg = document.getElementById('msg');
-
-    if (code.length !== 6) {
-      msg.textContent = 'Код должен быть 6 цифр';
-      return;
-    }
-
-    const { error } = await sb.auth.verifyOtp({
-      email,
-      token: code,
-      type: 'signup'
-    });
-
-    if (error) {
-      msg.textContent = error.message;
-      return;
-    }
-
-    location.href = 'charter.html';
-  }
-
-  function backStep1() {
-    document.getElementById('step2').classList.add('hidden');
-    document.getElementById('step1').classList.remove('hidden');
-    document.getElementById('msg').textContent = '';
   }
 
   function guest() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('currentUser');
     localStorage.setItem('guest', '1');
     location.href = 'charter.html';
   }
-
-  sb.auth.getSession().then(({ data }) => {
-    if (data.session) {
-      location.href = 'charter.html';
-    }
-  });
 </script>
 </body>
 </html>
