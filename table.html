@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Таблица солдат — 2-й Изенбургский полк</title>
+<title>Таблица солдат - 2-й Изенбургский полк</title>
 <style>
   :root { --lion-w: min(60vw, 320px); }
   * { box-sizing: border-box; }
@@ -29,7 +29,23 @@
   th, td { border: 1px solid #000; padding: 5px 6px; text-align: left; vertical-align: top; }
   th { background: #ffff00; }
   .scroll + .scroll { margin-top: 14px; }
+  .editor-panel { border: 2px solid #000; background: #ffffe0; padding: 10px; margin: 10px 0 12px; }
+  .editor-grid { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 6px; }
+  .editor-grid input, .btn-sm { border: 2px solid #000; padding: 6px 8px; font-size: 13px; font-family: Arial, sans-serif; }
+  .btn-sm { background: #66ccff; font-weight: bold; cursor: pointer; }
+  .btn-sm:hover { background: #99ddff; }
+  .btn-del { background: #ff6666; }
+  .btn-del:hover { background: #ff8888; }
+  .btn-save { background: #a8f0a8; }
+  .actions-cell { white-space: nowrap; }
+  .msg { font-size: 13px; color: #d40000; margin-top: 6px; min-height: 16px; }
+  .msg.ok { color: #007a00; }
+  .empty-row { text-align: center; color: #666; }
+  .hidden { display: none !important; }
   .foot { text-align: center; background: #0066cc; color: #fff; padding: 10px; margin-top: 20px; font-size: 14px; }
+  @media (max-width: 760px) {
+    .editor-grid { grid-template-columns: repeat(2, 1fr); }
+  }
   @media (max-width: 480px) {
     :root { --lion-w: min(75vw, 240px); }
     .top h1 { font-size: 19px; }
@@ -66,59 +82,37 @@
     <h2>Таблица солдат</h2>
     <p class="sub">Глав. ком штаб полка · Первая Рота Полка</p>
 
+    <div class="editor-panel hidden" id="colonelPanel">
+      <b>Панель полковника: добавить солдата</b>
+      <div class="editor-grid" style="margin-top:8px;">
+        <input id="newFlag" placeholder="Флаг">
+        <input id="newNick" placeholder="Никнейм *">
+        <input id="newWarnings" placeholder="Выговоры">
+        <input id="newPoints" placeholder="Баллы">
+        <input id="newRank" placeholder="Звание">
+        <input id="newPosition" placeholder="Должность">
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn-sm btn-save" onclick="addSoldier()">Добавить строку</button>
+        <div class="msg" id="rosterMsg"></div>
+      </div>
+    </div>
+
     <div class="scroll">
-      <table>
-        <tr>
-          <th>Флаг</th>
-          <th>Никнейм</th>
-          <th>Выговоры</th>
-          <th>Баллы</th>
-          <th>Звание</th>
-          <th>Должность</th>
-        </tr>
-        <tr><td></td><td>Samurarii</td><td></td><td>100000</td><td>Полковник</td><td>Полковник Одесский</td></tr>
-        <tr><td></td><td>uzvar4ykikk</td><td></td><td>присутствуют</td><td>Подполковник</td><td>Зам. Полковника</td></tr>
-        <tr><td></td><td>voitenkodanik</td><td></td><td>да</td><td>Капитан</td><td>Командир первой роты</td></tr>
-        <tr><td>Флаг Гвардия</td><td>Zishechka228g</td><td></td><td>ё</td><td>Прапорщик</td><td>Ротный Старшина(1)</td></tr>
-        <tr><td></td><td>KyRka962</td><td></td><td>47</td><td>Подпрапорщик</td><td>Старшина Отделения(1.1)</td></tr>
-        <tr><td></td><td>Slumniki</td><td></td><td>9</td><td>СТ. РЯДОВОЙ</td><td>Состав Отделения(2.1)</td></tr>
-        <tr><td></td><td>Ruslan160...</td><td></td><td>4</td><td>МЛ. РЯДОВОЙ</td><td>Состав Отделения</td></tr>
-        <tr><td></td><td>GoPro85463</td><td></td><td>8</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(1.1)</td></tr>
-        <tr><td></td><td>soldatkavalerii</td><td>1</td><td>8</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(2.2)</td></tr>
-        <tr><td></td><td>Wertywer_52</td><td></td><td>2</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td>Флаг Гвардия</td><td>eewrgewe5</td><td></td><td>13</td><td>МЛ. РЯДОВОЙ</td><td>Состав Отделения</td></tr>
-        <tr><td></td><td>Hippppoio</td><td></td><td>10</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(3.2)</td></tr>
-        <tr><td></td><td>loki228107</td><td></td><td>13</td><td>Прапорщик</td><td>Командир третьей ш.роты</td></tr>
-        <tr><td>Флаг Гвардия</td><td>Gorkosh</td><td></td><td>37</td><td>СТ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>billioner</td><td></td><td>13</td><td>СТ. РЯДОВОЙ</td><td>Старшина Второго Отделения</td></tr>
-        <tr><td></td><td>bekaboss</td><td></td><td>4</td><td>МЛ. РЯДОВОЙ</td><td>Состав Отделения</td></tr>
-        <tr><td></td><td>Ogurtnik</td><td></td><td>41</td><td>СТ. РЯДОВОЙ</td><td>Старшина отделения(3.2)</td></tr>
-        <tr><td>Флаг Гвардия</td><td>Ciao_Reo7</td><td></td><td>20</td><td>СТ. РЯДОВОЙ</td><td>Состав отделения(3.1)</td></tr>
-        <tr><td></td><td>FreeGOAL4</td><td></td><td>10</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(3.1)</td></tr>
-        <tr><td></td><td>wer235516</td><td></td><td>2</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>neitcrit</td><td></td><td>2</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>wssmz</td><td></td><td>10</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>error09729</td><td></td><td>2</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(1.1)</td></tr>
-        <tr><td></td><td>Artur_fbdg</td><td></td><td>38</td><td>Подпрапорщик</td><td>Старшина второй роты</td></tr>
-        <tr><td></td><td>Mironkrut</td><td></td><td>4</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>tankist05022...</td><td></td><td>2</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>Venous</td><td></td><td>18</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>ventel</td><td>1</td><td>8</td><td>МЛ. Унтер</td><td>Старшина второго отделения(2)</td></tr>
-        <tr><td></td><td>Woonkaa1</td><td></td><td>6</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td>Флаг Гвардия</td><td>Aurikat2</td><td></td><td>57</td><td>Мл. Прапорщик</td><td>Старшина первого отделения(2)</td></tr>
-        <tr><td></td><td>Losara112129</td><td></td><td>10</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(2.2)</td></tr>
-        <tr><td></td><td>Dawgias</td><td></td><td>8</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>tim43rir</td><td></td><td>8</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(2.2)</td></tr>
-        <tr><td></td><td>gologram033</td><td></td><td>9</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>Alex_Ratatye</td><td></td><td>3</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td>Флаг Гвардия</td><td>LordiVonPru</td><td></td><td>19</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(2.1)</td></tr>
-        <tr><td></td><td>miha3372007</td><td></td><td></td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>vgjcgjvvb</td><td></td><td>8</td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(2.1)</td></tr>
-        <tr><td>Флаг Гвардия</td><td>Backon_844</td><td></td><td>9</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>tim012021</td><td></td><td>6</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>CDownsu</td><td></td><td>4</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
-        <tr><td></td><td>TESTERIKONIK3000</td><td></td><td></td><td>МЛ. РЯДОВОЙ</td><td>Состав отделения(1.1)</td></tr>
-        <tr><td></td><td>ronaldo</td><td></td><td>4</td><td>МЛ. РЯДОВОЙ</td><td></td></tr>
+      <table id="rosterTable">
+        <thead>
+          <tr id="rosterHeadRow">
+            <th>Флаг</th>
+            <th>Никнейм</th>
+            <th>Выговоры</th>
+            <th>Баллы</th>
+            <th>Звание</th>
+            <th>Должность</th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody">
+          <tr><td colspan="6" class="empty-row">Таблица пуста.</td></tr>
+        </tbody>
       </table>
     </div>
 
@@ -173,5 +167,209 @@
   <div class="lion-wrap lion-legs"><img src="https://i.ibb.co/Xf87n7Ty/afafw234.webp" alt="Лев — ноги" class="lion-bottom"></div>
 </div>
 <div class="foot">2-й Изенбургский полк · Воинский Устав</div>
+
+<script>
+  const API_URL = 'https://polished-pond-4fbb929108418lapqoisen.dimosdimasuk.workers.dev';
+  const token = localStorage.getItem('token') || '';
+  const isGuest = !token || localStorage.getItem('guest') === '1';
+
+  let isColonel = false;
+  let soldiers = [];
+  let editingId = null;
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function setMsg(text, ok = false) {
+    const el = document.getElementById('rosterMsg');
+    el.className = ok ? 'msg ok' : 'msg';
+    el.textContent = text || '';
+  }
+
+  function renderHeader() {
+    const headRow = document.getElementById('rosterHeadRow');
+    const existingActionTh = headRow.querySelector('.actions-th');
+    if (isColonel && !existingActionTh) {
+      const th = document.createElement('th');
+      th.className = 'actions-th';
+      th.textContent = 'Действия';
+      headRow.appendChild(th);
+    } else if (!isColonel && existingActionTh) {
+      existingActionTh.remove();
+    }
+  }
+
+  function renderRows() {
+    renderHeader();
+    const tbody = document.getElementById('rosterBody');
+    const cols = isColonel ? 7 : 6;
+
+    if (!soldiers.length) {
+      tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-row">Таблица пуста.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = soldiers.map((s) => {
+      if (isColonel && editingId === s.id) {
+        return `
+          <tr>
+            <td><input id="edit-flag-${s.id}" value="${esc(s.flag)}" style="width:100%;"></td>
+            <td><input id="edit-nick-${s.id}" value="${esc(s.nickname)}" style="width:100%;"></td>
+            <td><input id="edit-warn-${s.id}" value="${esc(s.warnings)}" style="width:100%;"></td>
+            <td><input id="edit-pts-${s.id}" value="${esc(s.points)}" style="width:100%;"></td>
+            <td><input id="edit-rank-${s.id}" value="${esc(s.rank)}" style="width:100%;"></td>
+            <td><input id="edit-pos-${s.id}" value="${esc(s.position)}" style="width:100%;"></td>
+            <td class="actions-cell">
+              <button class="btn-sm btn-save" onclick="saveSoldier(${s.id})">Сохранить</button>
+              <button class="btn-sm" onclick="cancelEdit()">Отмена</button>
+            </td>
+          </tr>
+        `;
+      }
+
+      return `
+        <tr>
+          <td>${esc(s.flag)}</td>
+          <td>${esc(s.nickname)}</td>
+          <td>${esc(s.warnings)}</td>
+          <td>${esc(s.points)}</td>
+          <td>${esc(s.rank)}</td>
+          <td>${esc(s.position)}</td>
+          ${isColonel ? `
+            <td class="actions-cell">
+              <button class="btn-sm" onclick="startEdit(${s.id})">Изменить</button>
+              <button class="btn-sm btn-del" onclick="deleteSoldier(${s.id})">Удалить</button>
+            </td>
+          ` : ''}
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    renderRows();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    renderRows();
+  }
+
+  async function initRole() {
+    if (isGuest) return;
+    try {
+      const res = await fetch(`${API_URL}/api/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const me = await res.json();
+      if (me.role === 'colonel') {
+        isColonel = true;
+        document.getElementById('colonelPanel').classList.remove('hidden');
+      }
+    } catch {}
+  }
+
+  async function loadRoster() {
+    try {
+      const res = await fetch(`${API_URL}/api/roster`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка загрузки');
+      soldiers = data.items || [];
+      renderRows();
+    } catch {
+      const cols = isColonel ? 7 : 6;
+      document.getElementById('rosterBody').innerHTML =
+        `<tr><td colspan="${cols}" class="empty-row">Таблица пуста.</td></tr>`;
+    }
+  }
+
+  async function addSoldier() {
+    setMsg('');
+    const payload = {
+      flag: document.getElementById('newFlag').value.trim(),
+      nickname: document.getElementById('newNick').value.trim(),
+      warnings: document.getElementById('newWarnings').value.trim(),
+      points: document.getElementById('newPoints').value.trim(),
+      rank: document.getElementById('newRank').value.trim(),
+      position: document.getElementById('newPosition').value.trim(),
+    };
+
+    const res = await fetch(`${API_URL}/api/roster`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMsg(data.error || 'Не удалось добавить строку');
+      return;
+    }
+
+    ['newFlag', 'newNick', 'newWarnings', 'newPoints', 'newRank', 'newPosition'].forEach((id) => {
+      document.getElementById(id).value = '';
+    });
+    setMsg('Строка добавлена', true);
+    await loadRoster();
+  }
+
+  async function saveSoldier(id) {
+    setMsg('');
+    const payload = {
+      flag: document.getElementById(`edit-flag-${id}`).value.trim(),
+      nickname: document.getElementById(`edit-nick-${id}`).value.trim(),
+      warnings: document.getElementById(`edit-warn-${id}`).value.trim(),
+      points: document.getElementById(`edit-pts-${id}`).value.trim(),
+      rank: document.getElementById(`edit-rank-${id}`).value.trim(),
+      position: document.getElementById(`edit-pos-${id}`).value.trim(),
+    };
+
+    const res = await fetch(`${API_URL}/api/roster/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMsg(data.error || 'Не удалось сохранить изменения');
+      return;
+    }
+
+    editingId = null;
+    setMsg('Строка обновлена', true);
+    await loadRoster();
+  }
+
+  async function deleteSoldier(id) {
+    if (!confirm('Удалить эту строку из таблицы?')) return;
+    setMsg('');
+
+    const res = await fetch(`${API_URL}/api/roster/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMsg(data.error || 'Не удалось удалить строку');
+      return;
+    }
+
+    if (editingId === id) editingId = null;
+    setMsg('Строка удалена', true);
+    await loadRoster();
+  }
+
+  initRole().then(loadRoster);
+</script>
 </body>
 </html>
