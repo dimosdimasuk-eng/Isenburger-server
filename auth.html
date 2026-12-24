@@ -36,12 +36,11 @@
     <h2 id="title">Регистрация</h2>
     <div class="msg" id="msg"></div>
 
-    <!-- Шаг 1: имя/пароль -->
     <div id="step1">
-      <input id="login" placeholder="Имя">
+      <input id="name" placeholder="Имя">
       <input id="email" type="email" placeholder="Почта">
       <input id="pass" type="password" placeholder="Пароль">
-      <button onclick="goStep2()">Продолжить</button>
+      <button onclick="doSignUp()" id="mainBtn">Зарегистрироваться</button>
       <button class="guest" onclick="guest()">Зайти как гость</button>
       <div class="switch">
         <span id="switchText">Уже есть аккаунт?</span>
@@ -49,9 +48,8 @@
       </div>
     </div>
 
-    <!-- Шаг 2: код -->
     <div id="step2" class="hidden">
-      <div class="hint" id="codeHint">Код отправлен на почту</div>
+      <div class="hint" id="codeHint">Введи код из письма</div>
       <input id="codeInput" placeholder="Код подтверждения" maxlength="6">
       <button onclick="confirmCode()">Подтвердить</button>
       <button onclick="backStep1()">Назад</button>
@@ -60,47 +58,95 @@
 </div>
 <div class="foot">2-й Изенбургский полк · Воинский Устав</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  let mode = 'register';     // register | login
-  let pendingCode = null;    // сгенерированный код
-  let pendingData = null;    // { login, pass, email }
+  // ====== ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE ======
+  const SUPABASE_URL = 'https://ТВОЙ_ПРОЕКТ.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_...';
+  // ============================================
+
+  const { createClient } = supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let mode = 'register'; // register | login
 
   function toggleMode() {
     mode = mode === 'login' ? 'register' : 'login';
     document.getElementById('title').textContent = mode === 'login' ? 'Вход' : 'Регистрация';
+    document.getElementById('mainBtn').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
     document.getElementById('switchText').textContent = mode === 'login' ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
     document.getElementById('switchLink').textContent = mode === 'login' ? 'Зарегистрироваться' : 'Войти';
     document.getElementById('msg').textContent = '';
   }
 
-  function goStep2() {
-    const login = document.getElementById('login').value.trim();
+  async function doSignUp() {
+    const name = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
     const pass = document.getElementById('pass').value.trim();
     const msg = document.getElementById('msg');
 
-    if (login.length < 6 || pass.length < 6) {
-      msg.textContent = 'Имя и пароль слишком короткие';
-      return;
-    }
-    if (!email.includes('@')) {
-      msg.textContent = 'Укажи корректную почту';
+    if (!email.includes('@') || pass.length < 6) {
+      msg.textContent = 'Проверь почту и пароль (минимум 6 символов)';
       return;
     }
 
-    pendingData = { login, pass, email };
+    if (mode === 'register') {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: pass,
+        options: { data: { name } }
+      });
 
-    // Генерация 6-значного кода (заглушка вместо отправки на почту)
-    pendingCode = String(Math.floor(100000 + Math.random() * 900000));
+      if (error) {
+        msg.textContent = error.message;
+        return;
+      }
 
-    // «Отправка» — показываем код в подсказке, чтобы можно было проверить
-    document.getElementById('codeHint').textContent =
-      'Код отправлен на ' + email + ' (для теста: ' + pendingCode + ')';
+      if (data.user && !data.session) {
+        document.getElementById('step1').classList.add('hidden');
+        document.getElementById('step2').classList.remove('hidden');
+        document.getElementById('codeHint').textContent =
+          'Код отправлен на ' + email + '. Проверь почту.';
+      } else {
+        location.href = 'charter.html';
+      }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({
+        email,
+        password: pass
+      });
 
-    document.getElementById('step1').classList.add('hidden');
-    document.getElementById('step2').classList.remove('hidden');
-    document.getElementById('msg').textContent = '';
-    document.getElementById('codeInput').value = '';
+      if (error) {
+        msg.textContent = error.message;
+        return;
+      }
+
+      location.href = 'charter.html';
+    }
+  }
+
+  async function confirmCode() {
+    const code = document.getElementById('codeInput').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const msg = document.getElementById('msg');
+
+    if (code.length !== 6) {
+      msg.textContent = 'Код должен быть 6 цифр';
+      return;
+    }
+
+    const { error } = await sb.auth.verifyOtp({
+      email,
+      token: code,
+      type: 'signup'
+    });
+
+    if (error) {
+      msg.textContent = error.message;
+      return;
+    }
+
+    location.href = 'charter.html';
   }
 
   function backStep1() {
@@ -109,43 +155,16 @@
     document.getElementById('msg').textContent = '';
   }
 
-  function confirmCode() {
-    const code = document.getElementById('codeInput').value.trim();
-    const msg = document.getElementById('msg');
-
-    if (code !== pendingCode) {
-      msg.textContent = 'Неверный код';
-      return;
-    }
-
-    const users = JSON.parse(localStorage.getItem('users') || '{}');
-
-    if (mode === 'register') {
-      if (users[pendingData.login]) {
-        msg.textContent = 'Такое имя уже занято';
-        return;
-      }
-      users[pendingData.login] = pendingData.pass;
-      localStorage.setItem('users', JSON.stringify(users));
-      localStorage.setItem('currentUser', pendingData.login);
-      localStorage.removeItem('guest');
-      location.href = 'charter.html';
-    } else {
-      if (!users[pendingData.login] || users[pendingData.login] !== pendingData.pass) {
-        msg.textContent = 'Неверное имя или пароль';
-        return;
-      }
-      localStorage.setItem('currentUser', pendingData.login);
-      localStorage.removeItem('guest');
-      location.href = 'charter.html';
-    }
-  }
-
   function guest() {
-    localStorage.removeItem('currentUser');
     localStorage.setItem('guest', '1');
     location.href = 'charter.html';
   }
+
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) {
+      location.href = 'charter.html';
+    }
+  });
 </script>
 </body>
 </html>
