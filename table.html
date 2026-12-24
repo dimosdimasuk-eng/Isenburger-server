@@ -26,11 +26,21 @@
   .sub { font-size: 13px; color: #333; margin: 2px 0 8px; }
   .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; min-width: 520px; }
-  th, td { border: 1px solid #000; padding: 5px 6px; text-align: left; vertical-align: top; }
+  th, td { border: 1px solid #000; padding: 5px 6px; text-align: left; vertical-align: middle; }
   th { background: #ffff00; }
   .scroll + .scroll { margin-top: 14px; }
+  .flag-img {
+    display: block;
+    width: 44px;
+    height: 28px;
+    object-fit: cover;
+    border: 1px solid #000;
+    background: #f5f5f5;
+  }
+  .flag-edit-box { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+  .flag-edit-box input[type="file"] { padding: 2px; font-size: 11px; border: 1px solid #000; background: #fff; }
   .editor-panel { border: 2px solid #000; background: #ffffe0; padding: 8px 10px; margin: 8px 0 10px; }
-  .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(100px, 1fr)); gap: 6px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 6px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 6px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 6px; }
   input, .btn-sm { border: 2px solid #000; padding: 6px 8px; font-size: 13px; font-family: Arial, sans-serif; }
@@ -40,7 +50,7 @@
   .btn-del:hover { background: #ff8888; }
   .btn-save { background: #a8f0a8; }
   .actions-cell { white-space: nowrap; }
-  .msg { font-size: 13px; color: #d40000; margin-top: 6px; min-height: 16px; }
+  .msg { font-size: 13px; color: #d40000; margin-top: 6px; min-height: 16px; font-weight: bold; }
   .msg.ok { color: #007a00; }
   .empty-row { text-align: center; color: #666; }
   .hidden { display: none !important; }
@@ -90,15 +100,19 @@
     <div class="editor-panel hidden" id="panel-soldiers">
       <b>Добавить солдата</b>
       <div class="grid-6" style="margin-top:6px;">
-        <input id="s-flag" placeholder="Флаг">
+        <div class="flag-edit-box">
+          <input id="s-flag" placeholder="Ссылка на флаг или текст">
+          <input id="s-flag-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleFlagFile(event, 's-flag')">
+        </div>
         <input id="s-nick" placeholder="Никнейм *">
         <input id="s-warn" placeholder="Выговоры">
         <input id="s-pts" placeholder="Баллы">
         <input id="s-rank" placeholder="Звание">
         <input id="s-pos" placeholder="Должность">
       </div>
-      <div style="margin-top:6px;">
+      <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button class="btn-sm btn-save" onclick="addRow('soldiers')">Добавить</button>
+        <span class="sub" style="margin:0;">Флаг: можно вставить ссылку или загрузить картинку.</span>
       </div>
     </div>
     <div class="scroll">
@@ -210,6 +224,50 @@
     }[c]));
   }
 
+  function isImageValue(val) {
+    const clean = String(val || '').trim();
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean)) return true;
+    try {
+      const u = new URL(clean);
+      return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }
+
+  function renderFlagCell(val) {
+    const clean = String(val || '').trim();
+    if (!clean) return '';
+    if (isImageValue(clean)) {
+      return `<img class="flag-img" src="${esc(clean)}" alt="Флаг">`;
+    }
+    return esc(clean);
+  }
+
+  function handleFlagFile(event, targetInputId) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 140;
+        const maxH = 90;
+        const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const input = document.getElementById(targetInputId);
+        if (input) input.value = dataUrl;
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function setMsg(text, ok = false) {
     const el = document.getElementById('tableMsg');
     el.className = ok ? 'msg ok' : 'msg';
@@ -234,7 +292,6 @@
     document.getElementById('ranksNoteText').textContent = dataState.ranksNote || '';
     document.getElementById('noteInput').value = dataState.ranksNote || '';
 
-    // Soldiers
     const sCols = syncActionHead('head-soldiers', 6);
     const sBody = document.getElementById('body-soldiers');
     if (!dataState.soldiers.length) {
@@ -243,7 +300,12 @@
       sBody.innerHTML = dataState.soldiers.map((s) => {
         if (isColonel && editing.section === 'soldiers' && editing.id === s.id) {
           return `<tr>
-            <td><input id="e-s-flag-${s.id}" value="${esc(s.flag)}" style="width:100%"></td>
+            <td>
+              <div class="flag-edit-box">
+                <input id="e-s-flag-${s.id}" value="${esc(s.flag)}" placeholder="Ссылка или текст">
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleFlagFile(event, 'e-s-flag-${s.id}')">
+              </div>
+            </td>
             <td><input id="e-s-nick-${s.id}" value="${esc(s.nickname)}" style="width:100%"></td>
             <td><input id="e-s-warn-${s.id}" value="${esc(s.warnings)}" style="width:100%"></td>
             <td><input id="e-s-pts-${s.id}" value="${esc(s.points)}" style="width:100%"></td>
@@ -256,7 +318,7 @@
           </tr>`;
         }
         return `<tr>
-          <td>${esc(s.flag)}</td><td>${esc(s.nickname)}</td><td>${esc(s.warnings)}</td>
+          <td>${renderFlagCell(s.flag)}</td><td>${esc(s.nickname)}</td><td>${esc(s.warnings)}</td>
           <td>${esc(s.points)}</td><td>${esc(s.rank)}</td><td>${esc(s.position)}</td>
           ${isColonel ? `<td class="actions-cell">
             <button class="btn-sm" onclick="startEdit('soldiers', ${s.id})">Изменить</button>
@@ -266,7 +328,6 @@
       }).join('');
     }
 
-    // Ranks
     const rCols = syncActionHead('head-ranks', 2);
     const rBody = document.getElementById('body-ranks');
     if (!dataState.ranks.length) {
@@ -293,7 +354,6 @@
       }).join('');
     }
 
-    // Rewards
     const wCols = syncActionHead('head-rewards', 2);
     const wBody = document.getElementById('body-rewards');
     if (!dataState.rewards.length) {
@@ -320,7 +380,6 @@
       }).join('');
     }
 
-    // Mercs
     const mCols = syncActionHead('head-mercs', 3);
     const mBody = document.getElementById('body-mercs');
     if (!dataState.mercs.length) {
@@ -443,12 +502,15 @@
 
   function clearAddInputs(section) {
     const map = {
-      soldiers: ['s-flag', 's-nick', 's-warn', 's-pts', 's-rank', 's-pos'],
+      soldiers: ['s-flag', 's-flag-file', 's-nick', 's-warn', 's-pts', 's-rank', 's-pos'],
       ranks: ['r-name', 'r-pts'],
       rewards: ['w-action', 'w-pts'],
       mercs: ['m-merc', 'm-desc', 'm-pts'],
     };
-    (map[section] || []).forEach((id) => (document.getElementById(id).value = ''));
+    (map[section] || []).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
   }
 
   async function addRow(section) {
