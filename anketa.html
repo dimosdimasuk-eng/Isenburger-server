@@ -331,10 +331,10 @@
 
         ${isColonel ? `
           <div class="colonel-controls">
-            <input id="note-${a.id}" value="${esc(a.colonel_note || '')}" placeholder="Комментарий полковника (необязательно)">
-            <button class="btn-sm btn-approve" onclick="setAppStatus(${a.id}, 'approved')">Одобрено</button>
-            <button class="btn-sm btn-reject" onclick="setAppStatus(${a.id}, 'rejected')">Нет</button>
-            <button class="btn-sm btn-pending" onclick="setAppStatus(${a.id}, 'pending')">Сбросить</button>
+            <input id="note-${a.id}" value="${esc(a.colonel_note || '')}" placeholder="Комментарий полковника">
+            <button class="btn-sm btn-approve" onclick="setAppStatus(${a.id}, 'approved')">одобрить</button>
+            <button class="btn-sm btn-reject" onclick="setAppStatus(${a.id}, 'rejected')">отказано</button>
+            <button class="btn-sm btn-pending" onclick="setAppStatus(${a.id}, 'pending')">на рассмотрении</button>
             <button class="btn-sm btn-del" onclick="deleteApp(${a.id})">Удалить</button>
           </div>
         ` : ''}
