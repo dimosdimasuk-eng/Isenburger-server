@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкета — 2-й Изенбургский полк</title>
+<style>
+  :root { --lion-w: min(60vw, 320px); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
+  body {
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    background: #ffffe0;
+    background-image: radial-gradient(#e4db94 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: #111;
+  }
+  .top {
+    background: linear-gradient(135deg, #ffb000 0%, #ff8800 100%);
+    border-bottom: 4px solid #000;
+    text-align: center;
+    padding: 12px 10px;
+  }
+  .top h1 { margin: 2px 0; font-size: 25px; color: #fff; text-shadow: 2px 2px 0 #000; }
+  .top h2 { margin: 2px 0 0; font-size: 16px; color: #000; }
+  .content { padding: 12px; max-width: 920px; width: 100%; margin: 0 auto 28px; }
+  .lion-wrap { text-align: center; }
+  .lion-top { display: block; margin: 0 auto; width: var(--lion-w); max-width: 100%; height: auto; }
+  .menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+  .menu a {
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 2px solid #000;
+    background: #66ccff;
+    color: #000;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: bold;
+  }
+  .menu a.on { background: #ffff00; }
+  .stripe {
+    height: 12px;
+    border-radius: 4px;
+    margin: 10px 0;
+    background: repeating-linear-gradient(-45deg, #f5d20a 0 14px, #0057b7 14px 28px);
+    border: 2px solid #000;
+  }
+  .box {
+    border: 3px dashed #000;
+    border-left: 8px solid #ff9900;
+    background: #fff;
+    padding: 15px 16px;
+    margin-top: 14px;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.14);
+  }
+  .box h2, .box h3 { margin: 0 0 10px; color: #c80000; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 4px; line-height: 1.35; }
+  input, textarea, select, button {
+    width: 100%;
+    padding: 9px 10px;
+    border: 2px solid #000;
+    font-size: 14px;
+    font-family: inherit;
+    border-radius: 3px;
+  }
+  textarea { resize: vertical; min-height: 68px; }
+  button {
+    background: #66ccff;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #000;
+  }
+  button:hover { background: #99ddff; }
+  button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+  .msg { font-size: 14px; color: #d40000; min-height: 18px; margin-bottom: 8px; font-weight: bold; }
+  .msg.ok { color: #007a00; }
+  .guest-note {
+    background: #f4f3ea;
+    border: 2px dashed #555;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .app-card {
+    border: 2px solid #000;
+    background: #fffdf2;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 3px;
+  }
+  .app-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #999;
+  }
+  .author-row { display: inline-flex; align-items: center; gap: 7px; font-weight: bold; }
+  .avatar-sm { width: 26px; height: 26px; object-fit: cover; border: 1px solid #000; border-radius: 2px; }
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 2px solid #000;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .tag-pending { background: #ffff00; color: #000; }
+  .tag-approved { background: #7dff7d; color: #000; }
+  .tag-rejected { background: #ff7a7a; color: #000; }
+  .qa { margin: 5px 0; font-size: 14px; line-height: 1.42; }
+  .qa b { color: #222; }
+  .colonel-controls {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px dashed #000;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .colonel-controls input { width: auto; flex: 1 1 200px; padding: 6px 8px; font-size: 13px; }
+  .btn-sm { width: auto; padding: 6px 11px; font-size: 13px; }
+  .btn-approve { background: #7dff7d; }
+  .btn-reject { background: #ff7a7a; }
+  .btn-pending { background: #ffff00; }
+  .btn-del { background: #ddd; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filter-btn { width: auto; padding: 5px 11px; font-size: 13px; background: #f2f0dc; box-shadow: none; }
+  .filter-btn.active { background: #ffff00; box-shadow: 2px 2px 0 #000; }
+  .hidden { display: none !important; }
+  .foot { text-align: center; background: #0066cc; color: #fff; padding: 10px; margin-top: 24px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>АНКЕТА В ПОЛК</h1>
+  <h2>2-й Изенбургский полк</h2>
+</div>
+
+<div class="content">
+  <div class="lion-wrap"><img src="https://i.ibb.co/chWqnnMQ/234.webp" alt="Лев — туловище" class="lion-top"></div>
+  <nav class="menu">
+    <a href="charter.html">Устав</a>
+    <a href="index.html">Общие</a>
+    <a href="discipline.html">Дисциплина</a>
+    <a href="command.html">Командование</a>
+    <a href="schedule.html">Расписание</a>
+    <a href="table.html">Таблица</a>
+    <a href="history-polk.html">История</a>
+    <a href="novostu.html">Новости</a>
+    <a class="on" href="anketa.html">Анкета</a>
+  </nav>
+
+  <div class="stripe"></div>
+
+  <div class="box">
+    <h2>Подать анкету</h2>
+    <div id="guestBox" class="guest-note hidden">
+      Гости не могут подать анкету. <a href="auth.html">Войти или зарегистрироваться</a>
+    </div>
+
+    <form id="appForm" onsubmit="submitApplication(event)">
+      <div class="msg" id="formMsg"></div>
+
+      <div class="field">
+        <label for="f-nick">1. Ваш актуальный ник нейм в роблокс (НЕ ДИСПЛЕЙ)</label>
+        <input id="f-nick" required placeholder="Например: soldier_123">
+      </div>
+
+      <div class="field">
+        <label for="f-exp">2. Был ли у вас ранее опыт службы в других полках?</label>
+        <textarea id="f-exp" required placeholder="Опишите ваш опыт или напишите «Нет»"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-sched">3. Есть ли у вас возможность посещать регулярно сражения/тренировки/мероприятия? (у нас они обычно 20:00 по мск Европа/15:00 по мск Азия)</label>
+        <input id="f-sched" required placeholder="Да / Нет / Уточнения по времени">
+      </div>
+
+      <div class="field">
+        <label for="f-charter">4. Ознакомились ли вы с уставом? (если есть вопросы к нему задавайте)</label>
+        <textarea id="f-charter" required placeholder="Да / Нет и ваши вопросы"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-main">5. Планируете сделать наш полк основным для вашей службы?</label>
+        <input id="f-main" required placeholder="Да / Нет">
+      </div>
+
+      <div class="field">
+        <label for="f-source">6. Как вы узнали о нашем полке?</label>
+        <input id="f-source" required placeholder="Друг, Discord, Roblox, поиск...">
+      </div>
+
+      <div class="field">
+        <label for="f-brigade">7. Какую бригаду хотите вступить? (5-я или 2-я)</label>
+        <select id="f-brigade" required>
+          <option value="">Выберите бригаду...</option>
+          <option value="5-я">5-я</option>
+          <option value="2-я">2-я</option>
+        </select>
+      </div>
+
+      <button type="submit">Отправить анкету</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h3>Список анкет</h3>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Все</button>
+      <button class="filter-btn" data-filter="pending" onclick="setFilter('pending', this)">На рассмотрении</button>
+      <button class="filter-btn" data-filter="approved" onclick="setFilter('approved', this)">Одобрено</button>
+      <button class="filter-btn" data-filter="rejected" onclick="setFilter('rejected', this)">Нет</button>
+    </div>
+    <div id="appsList">Загрузка анкет...</div>
+  </div>
+</div>
+
+<div class="foot">2-й Изенбургский полк · Приём в полк</div>
+
+<script>
+  const API_URL = 'https://polished-pond-4fbb929108418lapqoisen.dimosdimasuk.workers.dev';
+  const DEFAULT_AVATAR = 'https://camp-zatoka.com/img/noavatar.png';
+  const token = localStorage.getItem('token') || '';
+  const isGuest = !token || localStorage.getItem('guest') === '1';
+
+  let currentUser = null;
+  let apps = [];
+  let currentFilter = 'all';
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function safeImg(url) {
+    const clean = (url || '').trim();
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean)) return clean;
+    try {
+      const u = new URL(clean);
+      if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+    } catch {}
+    return DEFAULT_AVATAR;
+  }
+
+  function fmtDate(ms) {
+    return new Date(ms).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function statusTag(status) {
+    if (status === 'approved') return '<span class="tag tag-approved">Одобрено</span>';
+    if (status === 'rejected') return '<span class="tag tag-rejected">Нет</span>';
+    return '<span class="tag tag-pending">На рассмотрении</span>';
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderApps();
+  }
+
+  async function initUser() {
+    if (isGuest) {
+      document.getElementById('appForm').classList.add('hidden');
+      document.getElementById('guestBox').classList.remove('hidden');
+      return;
+    }
+    try {
+      const res = await fetch(`${API_URL}/api/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      currentUser = await res.json();
+    } catch {}
+  }
+
+  async function loadApps() {
+    const list = document.getElementById('appsList');
+    try {
+      const res = await fetch(`${API_URL}/api/applications`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка');
+      apps = data.items || [];
+      renderApps();
+    } catch {
+      list.innerHTML = '<div class="guest-note">Не удалось загрузить анкеты.</div>';
+    }
+  }
+
+  function renderApps() {
+    const list = document.getElementById('appsList');
+    const isColonel = currentUser && currentUser.role === 'colonel';
+    const filtered = currentFilter === 'all'
+      ? apps
+      : apps.filter((a) => a.status === currentFilter);
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="guest-note">Анкет пока нет.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map((a) => `
+      <div class="app-card">
+        <div class="app-head">
+          <div class="author-row">
+            <img class="avatar-sm" src="${esc(safeImg(a.author_avatar))}" alt="">
+            <span>${esc(a.author_name)}</span>
+            <span style="font-size:12px;color:#666;font-weight:normal;">· ${fmtDate(a.created_at)}</span>
+          </div>
+          <div>${statusTag(a.status)}</div>
+        </div>
+
+        <div class="qa"><b>1. Ник в Roblox:</b> ${esc(a.roblox_nick)}</div>
+        <div class="qa"><b>2. Опыт службы:</b> ${esc(a.experience)}</div>
+        <div class="qa"><b>3. Посещаемость (20:00 / 15:00 МСК):</b> ${esc(a.schedule_ok)}</div>
+        <div class="qa"><b>4. Устав / вопросы:</b> ${esc(a.charter_ok)}</div>
+        <div class="qa"><b>5. Основной полк:</b> ${esc(a.main_regiment)}</div>
+        <div class="qa"><b>6. Откуда узнали:</b> ${esc(a.source_info)}</div>
+        <div class="qa"><b>7. Бригада:</b> ${esc(a.brigade)}</div>
+
+        ${a.colonel_note ? `<div class="qa"><b>Комментарий полковника:</b> ${esc(a.colonel_note)} ${a.reviewed_by ? `(${esc(a.reviewed_by)})` : ''}</div>` : ''}
+
+        ${isColonel ? `
+          <div class="colonel-controls">
+            <input id="note-${a.id}" value="${esc(a.colonel_note || '')}" placeholder="Комментарий полковника (необязательно)">
+            <button class="btn-sm btn-approve" onclick="setAppStatus(${a.id}, 'approved')">Одобрено</button>
+            <button class="btn-sm btn-reject" onclick="setAppStatus(${a.id}, 'rejected')">Нет</button>
+            <button class="btn-sm btn-pending" onclick="setAppStatus(${a.id}, 'pending')">Сбросить</button>
+            <button class="btn-sm btn-del" onclick="deleteApp(${a.id})">Удалить</button>
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  async function submitApplication(event) {
+    event.preventDefault();
+    const msg = document.getElementById('formMsg');
+    msg.className = 'msg';
+    msg.textContent = '';
+
+    const payload = {
+      roblox_nick: document.getElementById('f-nick').value.trim(),
+      experience: document.getElementById('f-exp').value.trim(),
+      schedule_ok: document.getElementById('f-sched').value.trim(),
+      charter_ok: document.getElementById('f-charter').value.trim(),
+      main_regiment: document.getElementById('f-main').value.trim(),
+      source_info: document.getElementById('f-source').value.trim(),
+      brigade: document.getElementById('f-brigade').value,
+    };
+
+    const res = await fetch(`${API_URL}/api/applications`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msg.textContent = data.error || 'Не удалось отправить анкету';
+      return;
+    }
+
+    document.getElementById('appForm').reset();
+    msg.className = 'msg ok';
+    msg.textContent = 'Анкета отправлена!';
+    await loadApps();
+  }
+
+  async function setAppStatus(id, status) {
+    const noteEl = document.getElementById(`note-${id}`);
+    const colonel_note = noteEl ? noteEl.value.trim() : '';
+
+    const res = await fetch(`${API_URL}/api/applications/${id}/status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ status, colonel_note }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Ошибка обновления статуса');
+      return;
+    }
+    await loadApps();
+  }
+
+  async function deleteApp(id) {
+    if (!confirm('Удалить эту анкету?')) return;
+    const res = await fetch(`${API_URL}/api/applications/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Ошибка удаления');
+      return;
+    }
+    await loadApps();
+  }
+
+  initUser().then(loadApps);
+</script>
+</body>
+</html>
